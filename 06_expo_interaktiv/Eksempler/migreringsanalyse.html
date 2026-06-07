@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Europris ERP: Strategisk Analyse v3</title>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   <style>
+       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+      
+       body { font-family: 'Inter', sans-serif; }
+      
+       .chart-container {
+           position: relative;
+           width: 100%;
+           height: 250px;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+       }
+      
+       .card-shadow {
+           box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+       }
+
+
+       .toggle-card {
+           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+           border: 1px solid transparent;
+       }
+      
+       .toggle-card:hover {
+           transform: translateY(-2px);
+           border-color: #3b82f6;
+           background: white;
+       }
+
+
+       .grid-line {
+           position: absolute;
+           left: 45px;
+           right: 0;
+           border-top: 1px solid #f1f5f9;
+           z-index: 0;
+       }
+      
+       .grid-label {
+           position: absolute;
+           left: 0;
+           width: 40px;
+           text-align: right;
+           font-size: 10px;
+           font-weight: 700;
+           color: #94a3b8;
+       }
+
+
+       .bar-transition {
+           transition: height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+       }
+
+
+       #gaugePercent {
+           text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+       }
+
+
+       /* Tooltip styling */
+       .info-tooltip {
+           visibility: hidden;
+           opacity: 0;
+           transition: opacity 0.2s;
+           z-index: 100;
+           width: 300px;
+           pointer-events: none;
+       }
+       .info-trigger:hover .info-tooltip {
+           visibility: visible;
+           opacity: 1;
+       }
+   </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-900 leading-relaxed">
+
+
+   <nav class="bg-slate-900 text-white p-5 shadow-xl sticky top-0 z-50">
+       <div class="max-w-7xl mx-auto flex justify-between items-center">
+           <div class="flex items-center gap-3">
+               <div class="bg-blue-600 p-1.5 rounded-lg">
+                   <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+               </div>
+               <span class="font-extrabold tracking-tighter text-lg uppercase">ERP Beslutningsmotor</span>
+           </div>
+           <div class="hidden md:flex space-x-8 text-[11px] font-black uppercase tracking-[0.2em]">
+               <a href="#inputs" class="hover:text-blue-400 transition-colors">Scenario</a>
+               <a href="#analysis" class="hover:text-blue-400 transition-colors">Rammeverk</a>
+           </div>
+       </div>
+   </nav>
+
+
+   <header class="bg-white pt-16 pb-12 px-6 border-b border-slate-200">
+       <div class="max-w-4xl mx-auto text-center">
+           <span class="bg-blue-50 text-blue-700 px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest mb-4 inline-block">Case: Europris ASA</span>
+           <h1 class="text-4xl md:text-5xl font-black text-slate-900 mb-4 tracking-tight">Cloud-migreringsanalyse</h1>
+           <p class="text-slate-500 text-lg max-w-2xl mx-auto font-medium">
+               Strategisk vurdering av arkitektonisk skalerbarhet vs. teknisk gjeld.
+           </p>
+       </div>
+   </header>
+
+
+   <main class="max-w-7xl mx-auto p-4 md:p-8 space-y-10">
+
+
+       <section id="inputs" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+           <!-- 01: STRATEGISKE DRIVERE -->
+           <div class="lg:col-span-8 bg-white p-8 rounded-[2rem] card-shadow border border-slate-100">
+               <div class="flex justify-between items-center mb-10">
+                   <h2 class="text-xl font-extrabold flex items-center gap-3">
+                       <span class="text-blue-600">01.</span> Strategiske Drivere
+                   </h2>
+                   <div id="uxScore" class="text-[10px] font-black px-4 py-1.5 bg-indigo-50 text-indigo-600 rounded-full border border-indigo-100 uppercase tracking-widest">UX-potensial: Høyt</div>
+               </div>
+              
+               <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  
+                   <!-- Driver 1 -->
+                   <div class="p-5 bg-slate-50 rounded-2xl toggle-card cursor-pointer group" onclick="toggleOption('ooB')">
+                       <div class="flex justify-between items-center mb-2">
+                           <div class="flex items-center gap-2">
+                               <span class="font-bold text-sm tracking-tight text-slate-700">Nordisk Skalerbarhet (ÖoB)</span>
+                               <div class="info-trigger relative inline-block">
+                                   <span class="bg-slate-200 text-slate-500 w-4 h-4 flex items-center justify-center rounded-full text-[10px] font-bold">i</span>
+                                   <div class="info-tooltip absolute bottom-full left-1/2 -translate-x-1/2 mb-2 p-4 bg-slate-800 text-white text-[10px] rounded shadow-2xl leading-relaxed text-left">
+                                       Muligheten for å ekspandere virksomheten til Sverige og integrere ÖoB på en felles plattform med minimale kostnader.
+                                   </div>
+                               </div>
+                           </div>
+                           <input type="checkbox" id="ooB" class="hidden" checked/>
+                           <div class="w-12 h-6 bg-emerald-500 rounded-full relative transition-all duration-300 toggle-bg shadow-inner">
+                               <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-300 translate-x-6"></div>
+                           </div>
+                       </div>
+                       <p class="text-[11px] text-slate-400 font-medium italic">Viktig for markedsledelse i Sverige.</p>
+                   </div>
+
+
+                   <!-- Driver 2 -->
+                   <div class="p-5 bg-slate-50 rounded-2xl toggle-card cursor-pointer group" onclick="toggleOption('mec')">
+                       <div class="flex justify-between items-center mb-2">
+                           <div class="flex items-center gap-2">
+                               <span class="font-bold text-sm tracking-tight text-slate-700">MEC Embeddedness (Legacy)</span>
+                               <div class="info-trigger relative inline-block">
+                                   <span class="bg-slate-200 text-slate-500 w-4 h-4 flex items-center justify-center rounded-full text-[10px] font-bold">i</span>
+                                   <div class="info-tooltip absolute bottom-full left-1/2 -translate-x-1/2 mb-2 p-4 bg-slate-800 text-white text-[10px] rounded shadow-2xl leading-relaxed text-left">
+                                       <strong class="text-blue-400">MEC som "Legacy" ryggrad:</strong><br><br>
+                                       • <strong>Teknisk lås:</strong> Kjører på eldre Java-versjoner uten sikkerhetsoppdateringer.<br>
+                                       • <strong>Kompetanse-risiko:</strong> Få ressurser behersker MEC-mapping.<br>
+                                       • <strong>Cloud Gap:</strong> Kan ikke snakke "Cloud-språk" (API), krever full overgang til Infor ION.
+                                   </div>
+                               </div>
+                           </div>
+                           <input type="checkbox" id="mec" class="hidden"/>
+                           <div class="w-12 h-6 bg-slate-300 rounded-full relative transition-all duration-300 toggle-bg shadow-inner">
+                               <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-300"></div>
+                           </div>
+                       </div>
+                       <p class="text-[11px] text-slate-400 font-medium italic">Teknisk kobling til kjernefunksjoner.</p>
+                   </div>
+
+
+                   <!-- Driver 3 -->
+                   <div class="p-5 bg-slate-50 rounded-2xl toggle-card cursor-pointer group" onclick="toggleOption('control')">
+                       <div class="flex justify-between items-center mb-2">
+                           <div class="flex items-center gap-2">
+                               <span class="font-bold text-sm tracking-tight text-slate-700">Full Datakontroll</span>
+                               <div class="info-trigger relative inline-block">
+                                   <span class="bg-slate-200 text-slate-500 w-4 h-4 flex items-center justify-center rounded-full text-[10px] font-bold">i</span>
+                                   <div class="info-tooltip absolute bottom-full left-1/2 -translate-x-1/2 mb-2 p-4 bg-slate-800 text-white text-[10px] rounded shadow-2xl leading-relaxed text-left">
+                                       Risikoen for "Vendor Lock-in" og behovet for suverenitet over bedriftens egne forretningsdata.
+                                   </div>
+                               </div>
+                           </div>
+                           <input type="checkbox" id="control" class="hidden"/>
+                           <div class="w-12 h-6 bg-slate-300 rounded-full relative transition-all duration-300 toggle-bg shadow-inner">
+                               <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-300"></div>
+                           </div>
+                       </div>
+                       <p class="text-[11px] text-slate-400 font-medium italic">Sikkerhet mot Vendor Lock-in.</p>
+                   </div>
+
+
+                   <!-- Driver 4 -->
+                   <div class="p-5 bg-slate-50 rounded-2xl toggle-card cursor-pointer group" onclick="toggleOption('innovation')">
+                       <div class="flex justify-between items-center mb-2">
+                           <div class="flex items-center gap-2">
+                               <span class="font-bold text-sm tracking-tight text-slate-700">Innovasjon (AI/ML)</span>
+                               <div class="info-trigger relative inline-block">
+                                   <span class="bg-slate-200 text-slate-500 w-4 h-4 flex items-center justify-center rounded-full text-[10px] font-bold">i</span>
+                                   <div class="info-tooltip absolute bottom-full left-1/2 -translate-x-1/2 mb-2 p-4 bg-slate-800 text-white text-[10px] rounded shadow-2xl leading-relaxed text-left">
+                                       Utnyttelse av skytjenester som maskinlæring og Data Lakes for å skape innsikt og forretningsverdi.
+                                   </div>
+                               </div>
+                           </div>
+                           <input type="checkbox" id="innovation" class="hidden" checked/>
+                           <div class="w-12 h-6 bg-emerald-500 rounded-full relative transition-all duration-300 toggle-bg shadow-inner">
+                               <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-300 translate-x-6"></div>
+                           </div>
+                       </div>
+                       <p class="text-[11px] text-slate-400 font-medium italic">Infor OS & Data Lake integrasjon.</p>
+                   </div>
+
+
+                   <!-- Driver 5 -->
+                   <div class="p-5 bg-slate-50 rounded-2xl toggle-card cursor-pointer group col-span-1 md:col-span-2" onclick="toggleOption('change')">
+                       <div class="flex justify-between items-center mb-2">
+                           <div class="flex items-center gap-2">
+                               <span class="font-bold text-sm tracking-tight text-slate-700">Endringsvilje (60-30-10)</span>
+                               <div class="info-trigger relative inline-block">
+                                   <span class="bg-slate-200 text-slate-500 w-4 h-4 flex items-center justify-center rounded-full text-[10px] font-bold">i</span>
+                                   <div class="info-tooltip absolute bottom-full left-1/2 -translate-x-1/2 mb-2 p-4 bg-slate-800 text-white text-[10px] rounded shadow-2xl leading-relaxed text-left">
+                                       <strong class="text-blue-400">60-30-10 er Infors "Agility"-metodikk:</strong><br><br>
+                                       • <strong>60% Standard:</strong> Bruk av "best practice" uten endringer.<br>
+                                       • <strong>30% Konfigurasjon:</strong> Justering av parametere (ingen koding).<br>
+                                       • <strong>10% Extensibility:</strong> Unike utvidelser.<br><br>
+                                       Dette sikrer en <span class="text-emerald-400 font-bold tracking-tight">Clean Core</span>, som er nødvendig for at Cloud-oppdateringer skal gå sømløst.
+                                   </div>
+                               </div>
+                           </div>
+                           <input type="checkbox" id="change" class="hidden" checked/>
+                           <div class="w-12 h-6 bg-emerald-500 rounded-full relative transition-all duration-300 toggle-bg shadow-inner">
+                               <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-300 translate-x-6"></div>
+                           </div>
+                       </div>
+                       <p class="text-[11px] text-slate-400 font-medium italic">Organisatorisk beredskap for standardisering.</p>
+                   </div>
+               </div>
+
+
+               <!-- TCO-ESTIMAT -->
+               <div class="mt-12 pt-8 border-t border-slate-100">
+                   <h3 class="font-black text-[10px] mb-8 uppercase text-slate-400 tracking-[0.2em] text-center">Relative kostnadsprognoser (5 år)</h3>
+                   <div class="relative flex justify-around items-end gap-12 h-56 px-4 md:px-16 text-center">
+                      
+                       <div class="grid-line" style="bottom: 0%;"><span class="grid-label">0%</span></div>
+                       <div class="grid-line" style="bottom: 25%;"><span class="grid-label">25%</span></div>
+                       <div class="grid-line" style="bottom: 50%;"><span class="grid-label">50%</span></div>
+                       <div class="grid-line" style="bottom: 75%;"><span class="grid-label">75%</span></div>
+                       <div class="grid-line" style="bottom: 100%; border-top-color: #94a3b8;"><span class="grid-label text-slate-500 uppercase">Maks</span></div>
+
+
+                       <div class="flex-1 flex flex-col items-center h-full justify-end z-10">
+                           <div id="cloudVal" class="text-[11px] font-black mb-1 transition-all uppercase px-3 py-0.5 rounded-md bg-white border border-slate-100 shadow-sm">Lav</div>
+                           <div id="cloudPercent" class="text-[10px] font-bold text-emerald-600 mb-2">0%</div>
+                           <div id="barCloud" class="bg-gradient-to-t from-emerald-600 to-emerald-400 w-full max-w-[80px] rounded-t-2xl bar-transition shadow-lg shadow-emerald-100" style="height: 0%"></div>
+                           <span class="text-[10px] font-extrabold mt-4 uppercase text-slate-400 tracking-wider">Cloud (SaaS)</span>
+                       </div>
+                       <div class="flex-1 flex flex-col items-center h-full justify-end z-10">
+                           <div id="premVal" class="text-[11px] font-black mb-1 transition-all uppercase px-3 py-0.5 rounded-md bg-white border border-slate-100 shadow-sm">Høy</div>
+                           <div id="premPercent" class="text-[10px] font-bold text-blue-600 mb-2">0%</div>
+                           <div id="barPrem" class="bg-gradient-to-t from-blue-700 to-blue-500 w-full max-w-[80px] rounded-t-2xl bar-transition shadow-lg shadow-blue-100" style="height: 0%"></div>
+                           <span class="text-[10px] font-extrabold mt-4 uppercase text-slate-400 tracking-wider">On-Premise</span>
+                       </div>
+                   </div>
+               </div>
+           </div>
+
+
+           <!-- 02: ANBEFALINGSMÅLER -->
+           <div class="lg:col-span-4 bg-white p-8 rounded-[2rem] card-shadow border border-slate-100 text-center flex flex-col justify-between">
+               <div class="flex flex-col h-full items-center justify-start">
+                   <h2 class="text-xl font-extrabold mb-8 tracking-tight">Strategisk Samsvar</h2>
+                  
+                   <div class="chart-container">
+                       <canvas id="gaugeChart"></canvas>
+                       <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                           <div id="gaugePercent" class="text-5xl font-black text-slate-800 tracking-tighter mt-4">0%</div>
+                           <div class="text-[9px] font-black text-slate-400 uppercase tracking-widest -mt-1">Match-score</div>
+                       </div>
+                   </div>
+
+
+                   <div id="verdictLabel" class="text-3xl font-black mt-8 text-emerald-600 uppercase tracking-tight">Cloud Suite</div>
+                   <p id="riskLevel" class="text-[10px] font-black text-slate-400 mt-2 uppercase tracking-widest border border-slate-100 px-3 py-1 rounded-full">Risiko: Moderat</p>
+               </div>
+
+
+               <div class="mt-12 p-6 bg-slate-900 rounded-[1.5rem] text-left shadow-2xl relative overflow-hidden">
+                   <div class="absolute top-0 right-0 p-4 opacity-10">
+                       <svg class="w-12 h-12 text-blue-400" fill="currentColor" viewBox="0 0 20 20"><path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3zM6 8a2 2 0 11-4 0 2 2 0 014 0zM16 18v-3a5.972 5.972 0 00-.75-2.906A3.005 3.005 0 0119 15v3h-3zM4.75 12.094A5.973 5.973 0 004 15v3H1v-3a3 3 0 013.75-2.906z"></path></svg>
+                   </div>
+                   <span class="text-[10px] font-black text-blue-400 uppercase block mb-3 tracking-[0.2em]">Effekt på driftsmodell</span>
+                   <p id="opModelText" class="text-xs text-slate-300 leading-relaxed font-medium">Overgang fra teknisk vedlikehold til strategisk prosessutvikling.</p>
+               </div>
+           </div>
+       </section>
+
+
+       <!-- 03: SCENARIO-ANALYSEKORT -->
+       <section id="analysis" class="bg-slate-900 text-white rounded-[3rem] p-10 md:p-16 shadow-2xl">
+           <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-12 gap-6">
+               <div>
+                   <h2 class="text-3xl font-black tracking-tighter mb-2">Scenario-analyse</h2>
+                   <p class="text-slate-400 text-sm font-medium">Teoretisk forankring i smidig arkitektur.</p>
+               </div>
+               <div id="statusPill" class="px-6 py-2 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[11px] font-black uppercase tracking-widest">Optimalisert for Vekst</div>
+           </div>
+          
+           <div id="scenarioGrid" class="grid grid-cols-1 md:grid-cols-2 gap-10"></div>
+       </section>
+
+
+       <footer class="text-center py-12">
+           <div class="text-[10px] text-slate-400 uppercase font-black tracking-[0.3em] mb-4">
+               Bacheloroppgave ITF32012 &copy; 2026
+           </div>
+       </footer>
+
+
+   </main>
+
+
+   <script>
+       let gaugeChart;
+
+
+       function getRatingLabel(val) {
+           if (val < 35) return { text: "Lav", color: "text-emerald-500" };
+           if (val < 65) return { text: "Moderat", color: "text-amber-500" };
+           return { text: "Høy", color: "text-rose-500" };
+       }
+
+
+       function toggleOption(id) {
+           const cb = document.getElementById(id);
+           cb.checked = !cb.checked;
+          
+           const parent = cb.parentElement.querySelector('.toggle-bg');
+           const dot = parent.querySelector('.dot');
+           if(cb.checked) {
+               parent.classList.replace('bg-slate-300', 'bg-emerald-500');
+               dot.classList.add('translate-x-6');
+           } else {
+               parent.classList.replace('bg-emerald-500', 'bg-slate-300');
+               dot.classList.remove('translate-x-6');
+           }
+
+
+           updateAnalysis();
+       }
+
+
+       function updateAnalysis() {
+           const ooB = document.getElementById('ooB').checked;
+           const mec = document.getElementById('mec').checked;
+           const control = document.getElementById('control').checked;
+           const innovation = document.getElementById('innovation').checked;
+           const change = document.getElementById('change').checked;
+
+
+           let score = 30;
+           if (ooB) score += 20;
+           if (innovation) score += 15;
+           if (change) score += 25;
+           if (mec) score -= 25;
+           if (control) score -= 35;
+
+
+           score = Math.max(5, Math.min(95, score));
+          
+           const verdict = document.getElementById('verdictLabel');
+           const risk = document.getElementById('riskLevel');
+           const pill = document.getElementById('statusPill');
+           const barCloud = document.getElementById('barCloud');
+           const barPrem = document.getElementById('barPrem');
+           const cloudVal = document.getElementById('cloudVal');
+           const premVal = document.getElementById('premVal');
+           const cloudPctText = document.getElementById('cloudPercent');
+           const premPctText = document.getElementById('premPercent');
+           const gaugeText = document.getElementById('gaugePercent');
+           const uxText = document.getElementById('uxScore');
+           const opModel = document.getElementById('opModelText');
+
+
+           const cloudHeight = 35 + (innovation ? 10 : 0) + (change ? 5 : 15);
+           const premHeight = 55 + (mec ? 25 : 0) + (control ? 15 : 0);
+          
+           barCloud.style.height = `${cloudHeight}%`;
+           barPrem.style.height = `${premHeight}%`;
+          
+           cloudPctText.textContent = `${Math.round(cloudHeight)}%`;
+           premPctText.textContent = `${Math.round(premHeight)}%`;
+
+
+           const cloudRating = getRatingLabel(cloudHeight);
+           const premRating = getRatingLabel(premHeight);
+          
+           cloudVal.textContent = cloudRating.text;
+           cloudVal.className = `text-[11px] font-black mb-1 transition-all uppercase px-3 py-0.5 rounded-md bg-white border border-slate-100 shadow-sm ${cloudRating.color}`;
+          
+           premVal.textContent = premRating.text;
+           premVal.className = `text-[11px] font-black mb-1 transition-all uppercase px-3 py-0.5 rounded-md bg-white border border-slate-100 shadow-sm ${premRating.color}`;
+
+
+           gaugeText.textContent = `${Math.round(score)}%`;
+
+
+           uxText.textContent = `UX-potensial: ${score > 60 ? 'Moderne' : 'Legacy'}`;
+           uxText.className = score > 60 ? "text-[10px] font-black px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full border border-emerald-100 uppercase tracking-widest" : "text-[10px] font-black px-4 py-1.5 bg-amber-50 text-amber-600 rounded-full border border-amber-100 uppercase tracking-widest";
+
+
+           if (score > 50) {
+               verdict.textContent = "Cloud Suite";
+               verdict.className = "text-3xl font-black mt-8 text-emerald-500 uppercase tracking-tight";
+               risk.textContent = (mec && !change) ? "⚠️ Kritisk: Implementasjons-Gap" : "Risiko: Moderat";
+               pill.textContent = (mec && !change) ? "Høy Migreringsrisiko" : "Optimalisert for Vekst";
+               pill.className = (mec && !change) ? "px-6 py-2 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/30 text-[11px] font-black uppercase tracking-widest" : "px-6 py-2 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[11px] font-black uppercase tracking-widest";
+           } else {
+               verdict.textContent = "On-Premise";
+               verdict.className = "text-3xl font-black mt-8 text-blue-500 uppercase tracking-tight";
+               risk.textContent = "Risiko: Operasjonell Stagnasjon";
+               pill.textContent = "Konservativ Drift";
+               pill.className = "px-6 py-2 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/30 text-[11px] font-black uppercase tracking-widest";
+           }
+
+
+           renderScenarioCards(score, mec, change, innovation);
+           updateChart(score, 100 - score);
+       }
+
+
+       function renderScenarioCards(score, mec, change, innovation) {
+           const grid = document.getElementById('scenarioGrid');
+           let html = "";
+
+
+           if (score > 50) {
+               html += `
+                   <div class="p-10 rounded-[2rem] bg-white/5 border border-white/10 hover:bg-white/[0.07] transition-colors border-l-8 border-l-emerald-500 group">
+                       <h3 class="text-emerald-400 font-black text-xs uppercase mb-6 tracking-[0.2em]">Opportunity Cost (Pandya 2025)</h3>
+                       <p class="text-slate-300 leading-relaxed font-medium">Ved å velge Cloud unngår Europris "bortkastet kapital" på serverpark. Dette muliggjør rask integrasjon av ÖoB gjennom en felles nordisk kjerne-modell.</p>
+                   </div>
+                   <div class="p-10 rounded-[2rem] bg-white/5 border border-white/10 hover:bg-white/[0.07] transition-colors border-l-8 border-l-blue-400 group">
+                       <h3 class="text-blue-400 font-black text-xs uppercase mb-6 tracking-[0.2em]">Embeddedness (Hustad 2020)</h3>
+                       <p class="text-slate-300 leading-relaxed font-medium">${mec && !change ? 'Advarsel: Dine dype MEC-avhengigheter gjør Cloud-migrering til et potensielt tapsprosjekt uten grundig refaktorering.' : 'Strategien er forsvarlig. Standardisering av prosesser (60-30-10) reduserer kompleksiteten i integrasjons-laget.'}</p>
+                   </div>`;
+           } else {
+               html += `
+                   <div class="p-10 rounded-[2rem] bg-white/5 border border-white/10 hover:bg-white/[0.07] transition-colors border-l-8 border-l-blue-500 group">
+                       <h3 class="text-blue-400 font-black text-xs uppercase mb-6 tracking-[0.2em]">Asset Specificity</h3>
+                       <p class="text-slate-300 leading-relaxed font-medium">On-premise beskytter Europris' unike logistikk-algoritmer (MEC), men øker terskelen for fremtidig modernisering og AI-adopsjon.</p>
+                   </div>
+                   <div class="p-10 rounded-[2rem] bg-white/5 border border-white/10 hover:bg-white/[0.07] transition-colors border-l-8 border-l-amber-500 group">
+                       <h3 class="text-amber-500 font-black text-xs uppercase mb-6 tracking-[0.2em]">Innovasjons-Gap</h3>
+                       <p class="text-slate-300 leading-relaxed font-medium">${innovation ? 'Behov for AI indikert, men lokal arkitektur begrenser tilgangen til Cloud-native ML-tjenester og sanntids Data Lake.' : 'Valget prioriterer stabilitet over eksperimentell innovasjon i dette scenarioet.'}</p>
+                   </div>`;
+           }
+           grid.innerHTML = html;
+       }
+
+
+       function updateChart(cloud, onPrem) {
+           const ctx = document.getElementById('gaugeChart').getContext('2d');
+           if (gaugeChart) {
+               gaugeChart.data.datasets[0].data = [cloud, onPrem];
+               gaugeChart.update();
+               return;
+           }
+           gaugeChart = new Chart(ctx, {
+               type: 'doughnut',
+               data: {
+                   labels: ['Cloud Match', 'On-Prem Match'],
+                   datasets: [{
+                       data: [cloud, onPrem],
+                       backgroundColor: ['#10B981', '#f1f5f9'],
+                       borderWidth: 0,
+                       cutout: '88%',
+                       borderRadius: 20
+                   }]
+               },
+               options: {
+                   responsive: true,
+                   maintainAspectRatio: false,
+                   rotation: -90,
+                   circumference: 180,
+                   plugins: {
+                       legend: { display: false },
+                       tooltip: { enabled: false }
+                   },
+                   animation: { animateRotate: true, duration: 1000 }
+               }
+           });
+       }
+
+
+       window.onload = () => {
+           setTimeout(updateAnalysis, 200);
+       };
+   </script>
+</body>
+</html>
+
+
+

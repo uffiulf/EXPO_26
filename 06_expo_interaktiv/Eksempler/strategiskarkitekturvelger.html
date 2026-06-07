@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Strategisk Arkitekturvelger - ERP Migrering</title>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+   <style>
+       body { font-family: 'Inter', sans-serif; }
+       .chart-container { position: relative; width: 100%; height: 350px; }
+       input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+       input[type=range]::-webkit-slider-thumb {
+           -webkit-appearance: none;
+           height: 20px; width: 20px;
+           border-radius: 50%; background: #3B82F6;
+           cursor: pointer; margin-top: -7px;
+           box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+       }
+       input[type=range]::-webkit-slider-runnable-track {
+           width: 100%; height: 6px; cursor: pointer;
+           background: #e2e8f0; border-radius: 3px;
+       }
+       .gradient-text {
+           background: linear-gradient(90deg, #3B82F6, #8B5CF6);
+           -webkit-background-clip: text;
+           -webkit-text-fill-color: transparent;
+       }
+   </style>
+</head>
+<body class="bg-slate-50 text-slate-900 leading-relaxed">
+
+
+   <header class="bg-white border-b border-slate-200 py-10 px-6 shadow-sm mb-8">
+       <div class="max-w-5xl mx-auto text-center">
+           <h1 class="text-4xl md:text-5xl font-black mb-3 uppercase tracking-tight">
+               Strategisk <span class="gradient-text">Arkitekturvelger</span>
+           </h1>
+           <p class="text-slate-500 text-lg max-w-2xl mx-auto">
+               Beslutningsstøtte for ERP-migrering: Evaluering av <strong>Cloud</strong> vs. <strong>On-premise</strong> basert på din bachelortese.
+           </p>
+       </div>
+   </header>
+
+
+   <main class="max-w-6xl mx-auto px-6 pb-24 space-y-10">
+
+
+       <!-- Input Section -->
+       <section class="bg-white rounded-3xl shadow-xl p-8 md:p-12 border border-slate-100">
+           <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+               <div>
+                   <h2 class="text-2xl font-bold text-slate-800">Strategiske Prioriteringer</h2>
+                   <p class="text-slate-500">Vektlegg kriteriene for å se hvilken driftsmodell som passer best.</p>
+               </div>
+               <div class="bg-blue-50 px-4 py-2 rounded-full border border-blue-100">
+                   <span class="text-blue-700 font-semibold text-sm">Fokus: Europris & ÖoB</span>
+               </div>
+           </div>
+
+
+           <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-10">
+               <!-- Kriterium: Skalerbarhet -->
+               <div class="space-y-4">
+                   <div class="flex justify-between items-center">
+                       <label class="font-bold text-slate-700">Skalerbarhet & Agilitet</label>
+                       <span id="valAgility" class="font-black text-blue-600">70%</span>
+                   </div>
+                   <input type="range" id="inputAgility" min="0" max="100" value="70">
+                   <p class="text-xs text-slate-400 italic">Viktig for rask M&A-integrasjon (f.eks. ÖoB).</p>
+               </div>
+
+
+               <!-- Kriterium: Kontroll -->
+               <div class="space-y-4">
+                   <div class="flex justify-between items-center">
+                       <label class="font-bold text-slate-700">Data Sovereignty & Kontroll</label>
+                       <span id="valControl" class="font-black text-blue-600">30%</span>
+                   </div>
+                   <input type="range" id="inputControl" min="0" max="100" value="30">
+                   <p class="text-xs text-slate-400 italic">Behov for fysisk eierskap til data og infrastruktur.</p>
+               </div>
+
+
+               <!-- Kriterium: Innovasjon -->
+               <div class="space-y-4">
+                   <div class="flex justify-between items-center">
+                       <label class="font-bold text-slate-700">Innovasjon & AI-beredskap</label>
+                       <span id="valInnovation" class="font-black text-blue-600">80%</span>
+                   </div>
+                   <input type="range" id="inputInnovation" min="0" max="100" value="80">
+                   <p class="text-xs text-slate-400 italic">Tilgang til Coleman AI, Infor OS og Data Lake.</p>
+               </div>
+
+
+               <!-- Kriterium: UX -->
+               <div class="space-y-4">
+                   <div class="flex justify-between items-center">
+                       <label class="font-bold text-slate-700">User Experience (UX)</label>
+                       <span id="valUX" class="font-black text-blue-600">75%</span>
+                   </div>
+                   <input type="range" id="inputUX" min="0" max="100" value="75">
+                   <p class="text-xs text-slate-400 italic">Moderne grensesnitt og mobilitet for sluttbrukere.</p>
+               </div>
+
+
+               <!-- Kriterium: Integrasjon -->
+               <div class="space-y-4">
+                   <div class="flex justify-between items-center">
+                       <label class="font-bold text-slate-700">Integrasjons-stabilitet</label>
+                       <span id="valIntegration" class="font-black text-blue-600">60%</span>
+                   </div>
+                   <input type="range" id="inputIntegration" min="0" max="100" value="60">
+                   <p class="text-xs text-slate-400 italic">Kompleksitet i MEC (Infor M3) og legacy systemer.</p>
+               </div>
+
+
+               <!-- Kriterium: Kostnad -->
+               <div class="space-y-4">
+                   <div class="flex justify-between items-center">
+                       <label class="font-bold text-slate-700">Økonomisk Forutsigbarhet</label>
+                       <span id="valCost" class="font-black text-blue-600">50%</span>
+                   </div>
+                   <input type="range" id="inputCost" min="0" max="100" value="50">
+                   <p class="text-xs text-slate-400 italic">Skifte fra CAPEX til OPEX-modell.</p>
+               </div>
+           </div>
+       </section>
+
+
+       <!-- Visualization Section -->
+       <section class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+           <div class="bg-white rounded-3xl shadow-lg p-8 border border-slate-100">
+               <h3 class="text-xl font-bold mb-6">Arkitektonisk Profil</h3>
+               <div class="chart-container">
+                   <canvas id="radarChart"></canvas>
+               </div>
+           </div>
+
+
+           <div class="bg-white rounded-3xl shadow-lg p-8 border border-slate-100 flex flex-col justify-between">
+               <div>
+                   <h3 class="text-xl font-bold mb-6">Strategisk Match (%)</h3>
+                   <div class="h-64">
+                       <canvas id="matchChart"></canvas>
+                   </div>
+               </div>
+              
+               <div id="verdictBox" class="mt-8 p-6 rounded-2xl border-l-8 transition-all duration-500">
+                   <h4 id="verdictTitle" class="text-xl font-black uppercase mb-2">Analyse pågår...</h4>
+                   <p id="verdictDesc" class="text-slate-600 text-sm leading-relaxed"></p>
+               </div>
+           </div>
+       </section>
+
+
+       <!-- Insights -->
+       <section class="bg-slate-900 text-white rounded-3xl p-10 shadow-2xl overflow-hidden relative">
+           <div class="relative z-10">
+               <h2 class="text-2xl font-bold mb-8">Bachelor-kontekst: Cloud Transformation</h2>
+               <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                   <div>
+                       <h4 class="text-blue-400 font-bold mb-2 uppercase text-xs tracking-widest">Teknisk Gjeld</h4>
+                       <p class="text-slate-400 text-sm">On-premise låser ressurser til vedlikehold. Cloud muliggjør "Continuous Improvement" ved at leverandøren håndterer livssyklusstyring.</p>
+                   </div>
+                   <div>
+                       <h4 class="text-emerald-400 font-bold mb-2 uppercase text-xs tracking-widest">Scalability</h4>
+                       <p class="text-slate-400 text-sm">SaaS-modellen tillater Europris å rulle ut nye selskaper (M&A) på dager fremfor måneder ved å bruke ferdige "best practice" maler.</p>
+                   </div>
+                   <div>
+                       <h4 class="text-purple-400 font-bold mb-2 uppercase text-xs tracking-widest">User Experience</h4>
+                       <p class="text-slate-400 text-sm">Overgangen til Cloud flytter fokus fra backend-drift til verdiøkende aktiviteter for sluttbrukerne via moderne mobil-apper.</p>
+                   </div>
+               </div>
+           </div>
+           <div class="absolute -right-20 -bottom-20 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl"></div>
+       </section>
+
+
+   </main>
+
+
+   <script>
+       const colors = {
+           onPrem: { bg: 'rgba(59, 130, 246, 0.2)', border: '#3B82F6' },
+           cloud: { bg: 'rgba(16, 185, 129, 0.2)', border: '#10B981' },
+           hybrid: { bg: 'rgba(245, 158, 11, 0.2)', border: '#F59E0B' }
+       };
+
+
+       Chart.defaults.font.family = "'Inter', sans-serif";
+       let radarChart, matchChart;
+
+
+       const labels = ['Skalerbarhet', 'Kontroll', 'Innovasjon', 'UX', 'Integrasjon', 'Økonomi'];
+
+
+       function update() {
+           const vals = {
+               agility: parseInt(document.getElementById('inputAgility').value),
+               control: parseInt(document.getElementById('inputControl').value),
+               innovation: parseInt(document.getElementById('inputInnovation').value),
+               ux: parseInt(document.getElementById('inputUX').value),
+               integration: parseInt(document.getElementById('inputIntegration').value),
+               cost: parseInt(document.getElementById('inputCost').value)
+           };
+
+
+           // Update UI Numbers
+           document.getElementById('valAgility').textContent = vals.agility + '%';
+           document.getElementById('valControl').textContent = vals.control + '%';
+           document.getElementById('valInnovation').textContent = vals.innovation + '%';
+           document.getElementById('valUX').textContent = vals.ux + '%';
+           document.getElementById('valIntegration').textContent = vals.integration + '%';
+           document.getElementById('valCost').textContent = vals.cost + '%';
+
+
+           // Profiles (0-100)
+           const pOnPrem = [20, 95, 20, 30, 90, 40];
+           const pCloud  = [95, 20, 95, 95, 50, 90];
+           const pHybrid = [60, 60, 65, 60, 75, 55];
+
+
+           const weights = Object.values(vals);
+           const sumW = weights.reduce((a, b) => a + b, 0) || 1;
+
+
+           const getScore = (p) => (p.reduce((acc, v, i) => acc + (v * weights[i]), 0) / sumW).toFixed(1);
+
+
+           const scores = [getScore(pOnPrem), getScore(pCloud), getScore(pHybrid)];
+
+
+           // Radar
+           if (!radarChart) {
+               radarChart = new Chart(document.getElementById('radarChart'), {
+                   type: 'radar',
+                   data: {
+                       labels: labels,
+                       datasets: [
+                           { label: 'On-Premise', data: pOnPrem, backgroundColor: colors.onPrem.bg, borderColor: colors.onPrem.border, borderWidth: 2, pointRadius: 0 },
+                           { label: 'Cloud (SaaS)', data: pCloud, backgroundColor: colors.cloud.bg, borderColor: colors.cloud.border, borderWidth: 2, pointRadius: 0 },
+                           { label: 'Hybrid', data: pHybrid, backgroundColor: colors.hybrid.bg, borderColor: colors.hybrid.border, borderWidth: 2, pointRadius: 0 }
+                       ]
+                   },
+                   options: {
+                       responsive: true,
+                       maintainAspectRatio: false,
+                       scales: { r: { min: 0, max: 100, ticks: { display: false } } },
+                       plugins: { legend: { position: 'bottom' } }
+                   }
+               });
+           } else {
+               radarChart.update();
+           }
+
+
+           // Bars
+           if (!matchChart) {
+               matchChart = new Chart(document.getElementById('matchChart'), {
+                   type: 'bar',
+                   data: {
+                       labels: ['On-Premise', 'Cloud (SaaS)', 'Hybrid'],
+                       datasets: [{
+                           data: scores,
+                           backgroundColor: [colors.onPrem.border, colors.cloud.border, colors.hybrid.border],
+                           borderRadius: 12
+                       }]
+                   },
+                   options: {
+                       indexAxis: 'y',
+                       responsive: true,
+                       maintainAspectRatio: false,
+                       plugins: { legend: { display: false } },
+                       scales: { x: { min: 0, max: 100 }, y: { grid: { display: false } } }
+                   }
+               });
+           } else {
+               matchChart.data.datasets[0].data = scores;
+               matchChart.update();
+           }
+
+
+           // Verdict Logic
+           const vBox = document.getElementById('verdictBox');
+           const vTitle = document.getElementById('verdictTitle');
+           const vDesc = document.getElementById('verdictDesc');
+
+
+           const maxScore = Math.max(...scores);
+           if (scores[1] == maxScore) {
+               vBox.className = "mt-8 p-6 rounded-2xl border-l-8 border-emerald-500 bg-emerald-50 transition-all";
+               vTitle.textContent = "Anbefaling: Cloud (SaaS)";
+               vDesc.textContent = "Dine prioriteringer støtter en full 'Cloud-first' strategi. Dette vil fjerne teknisk gjeld og gi Europris den nødvendige agiliteten for å skalere internasjonalt med ÖoB.";
+           } else if (scores[0] == maxScore) {
+               vBox.className = "mt-8 p-6 rounded-2xl border-l-8 border-blue-500 bg-blue-50 transition-all";
+               vTitle.textContent = "Anbefaling: On-Premise";
+               vDesc.textContent = "Høy vekting av kontroll og integrasjonsstabilitet tyder på at risikoen ved migrering er for høy i dag. Fokus bør ligge på å modernisere eksisterende MEC-oppsett.";
+           } else {
+               vBox.className = "mt-8 p-6 rounded-2xl border-l-8 border-amber-500 bg-amber-50 transition-all";
+               vTitle.textContent = "Anbefaling: Hybrid Modell";
+               vDesc.textContent = "En balansert tilnærming er best. Behold kjerneintegrasjoner lokalt for stabilitet, men flytt analyse (Birst) og innovasjon (Coleman) til skyen.";
+           }
+       }
+
+
+       document.querySelectorAll('input[type=range]').forEach(i => i.addEventListener('input', update));
+       window.onload = update;
+   </script>
+</body>
+</html>
+

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>ERP Arkitektur-velger - Stand Versjon</title>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   <style>
+       @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+      
+       body { font-family: 'Inter', sans-serif; }
+      
+       .chart-container {
+           position: relative;
+           width: 100%;
+           height: 350px;
+       }
+      
+       .option-card {
+           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+           cursor: pointer;
+           border: 2px solid transparent;
+           position: relative;
+           overflow: hidden;
+       }
+      
+       .option-card:hover {
+           transform: translateY(-4px);
+           background-color: #1e293b;
+       }
+      
+       .option-card.active {
+           border-color: #3b82f6;
+           background-color: #0f172a;
+           box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+       }
+
+
+       .option-card.active::after {
+           content: '✓';
+           position: absolute;
+           top: 10px;
+           right: 15px;
+           color: #3b82f6;
+           font-weight: bold;
+       }
+
+
+       .warning-pulse {
+           animation: pulse 2s infinite;
+       }
+
+
+       @keyframes pulse {
+           0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.4); }
+           70% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+           100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+       }
+
+
+       .glass {
+           background: rgba(30, 41, 59, 0.7);
+           backdrop-filter: blur(12px);
+           border: 1px solid rgba(255, 255, 255, 0.1);
+       }
+   </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center justify-center p-4">
+
+
+   <div class="max-w-6xl w-full">
+       <!-- Header -->
+       <header class="text-center mb-12">
+           <div class="inline-block px-4 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-sm font-semibold mb-4 uppercase tracking-wider">
+               Bacheloroppgave: ERP Cloud Migrering
+           </div>
+           <h1 class="text-5xl md:text-7xl font-black mb-4 bg-gradient-to-br from-white to-slate-500 bg-clip-text text-transparent uppercase tracking-tight">
+               Arkitektur-<span class="text-blue-500">velger</span>
+           </h1>
+           <p class="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto font-light">
+               Vurder din bedrifts portefølje mot moderne driftsmodeller.
+           </p>
+       </header>
+
+
+       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          
+           <!-- Venstre: Input -->
+           <div class="lg:col-span-7 space-y-6">
+               <div class="flex items-center justify-between mb-2">
+                   <h2 class="text-xl font-bold text-white uppercase tracking-widest flex items-center gap-2">
+                       <span class="w-2 h-6 bg-blue-500 rounded-full"></span>
+                       Nøkkelkriterier
+                   </h2>
+                   <span class="text-xs text-slate-500 font-mono">Velg alle som er relevante</span>
+               </div>
+              
+               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                   <!-- Legacy Systems -->
+                   <div id="card-legacy" onclick="toggleOption('legacy')" class="option-card bg-slate-900 p-6 rounded-2xl">
+                       <div class="text-3xl mb-3">📟</div>
+                       <h3 class="font-bold text-lg mb-1">Tung Legacy</h3>
+                       <p class="text-xs text-slate-400 leading-relaxed">Vanskelige integrasjoner (MEC/Legacy) og tette koblinger i eksisterende portefølje.</p>
+                   </div>
+
+
+                   <!-- Growth -->
+                   <div id="card-growth" onclick="toggleOption('growth')" class="option-card bg-slate-900 p-6 rounded-2xl active">
+                       <div class="text-3xl mb-3">📈</div>
+                       <h3 class="font-bold text-lg mb-1">Skalerbarhet</h3>
+                       <p class="text-xs text-slate-400 leading-relaxed">Behov for rask utrulling til nye lokasjoner og internasjonale oppkjøp.</p>
+                   </div>
+
+
+                   <!-- Control -->
+                   <div id="card-control" onclick="toggleOption('control')" class="option-card bg-slate-900 p-6 rounded-2xl">
+                       <div class="text-3xl mb-3">🔒</div>
+                       <h3 class="font-bold text-lg mb-1">Datasuverenitet</h3>
+                       <p class="text-xs text-slate-400 leading-relaxed">Krav om full kontroll over fysisk lokasjon for sensitive data og hardware.</p>
+                   </div>
+
+
+                   <!-- Innovation -->
+                   <div id="card-innovation" onclick="toggleOption('innovation')" class="option-card bg-slate-900 p-6 rounded-2xl active">
+                       <div class="text-3xl mb-3">🧠</div>
+                       <h3 class="font-bold text-lg mb-1">Cloud Native AI</h3>
+                       <p class="text-xs text-slate-400 leading-relaxed">Ønske om å utnytte AI/ML og sanntidsanalyse uten tunge investeringer.</p>
+                   </div>
+
+
+                   <!-- Budget -->
+                   <div id="card-budget" onclick="toggleOption('budget')" class="option-card bg-slate-900 p-6 rounded-2xl">
+                       <div class="text-3xl mb-3">💳</div>
+                       <h3 class="font-bold text-lg mb-1">OpEx-fokus</h3>
+                       <p class="text-xs text-slate-400 leading-relaxed">Foretrekker abonnement og operasjonelle kostnader fremfor CapEx.</p>
+                   </div>
+
+
+                   <!-- Standardization -->
+                   <div id="card-standard" onclick="toggleOption('standard')" class="option-card bg-slate-900 p-6 rounded-2xl active">
+                       <div class="text-3xl mb-3">🎯</div>
+                       <h3 class="font-bold text-lg mb-1">Standardisering</h3>
+                       <p class="text-xs text-slate-400 leading-relaxed">Klar for 60-30-10 prinsippet: Tilpasse prosesser til systemet, ikke omvendt.</p>
+                   </div>
+               </div>
+           </div>
+
+
+           <!-- Høyre: Resultat -->
+           <div class="lg:col-span-5">
+               <div class="glass p-8 rounded-3xl shadow-2xl h-full flex flex-col">
+                   <div class="flex-grow">
+                       <h3 class="text-center text-xs font-bold text-slate-500 uppercase tracking-[0.2em] mb-8">Arkitektonisk Samsvar</h3>
+                       <div class="chart-container">
+                           <canvas id="standChart"></canvas>
+                       </div>
+                   </div>
+
+
+                   <div id="resultArea" class="text-center mt-6">
+                       <div id="verdictBadge" class="inline-block px-4 py-1 rounded-full text-[10px] font-black uppercase mb-4 tracking-widest border">
+                           Analyserer...
+                       </div>
+                       <h4 id="verdictTitle" class="text-3xl font-black text-white mb-2 uppercase tracking-tighter">Resultat</h4>
+                       <p id="verdictDesc" class="text-slate-400 text-sm leading-relaxed mb-6 italic">
+                           Velg kriterier for å se anbefaling.
+                       </p>
+                   </div>
+
+
+                   <!-- Warning Alert -->
+                   <div id="warningBox" class="p-4 bg-rose-500/10 border border-rose-500/50 rounded-2xl hidden warning-pulse">
+                       <div class="flex items-start gap-3">
+                           <span class="text-xl">⚠️</span>
+                           <div>
+                               <h5 class="text-rose-400 font-bold text-sm">Kritisk Integrasjons-gap</h5>
+                               <p class="text-[11px] text-rose-200 mt-1 leading-tight">
+                                   Cloud anbefales, men legacy-avhengighet er høy. En "Lift and Shift" vil øke teknisk gjeld. Vurder en moderniseringsfase først!
+                               </p>
+                           </div>
+                       </div>
+                   </div>
+               </div>
+           </div>
+       </div>
+
+
+       <!-- Meta info -->
+       <footer class="mt-16 pt-8 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center text-slate-600 text-[10px] uppercase tracking-widest gap-4">
+           <p>© 2025 ERP ARCHITECTURE SELECTOR • BASERT PÅ PANDYA & HUSTAD RESEARCH</p>
+           <div class="flex gap-6">
+               <span>Vibe Coding Aktivert</span>
+               <span>Optimalisert for 240Hz Skjerm</span>
+           </div>
+       </footer>
+   </div>
+
+
+   <script>
+       const state = {
+           legacy: false,
+           growth: true,
+           control: false,
+           innovation: true,
+           budget: false,
+           standard: true
+       };
+
+
+       let myChart;
+
+
+       function toggleOption(key) {
+           state[key] = !state[key];
+           const card = document.getElementById(`card-${key}`);
+           if (state[key]) {
+               card.classList.add('active');
+           } else {
+               card.classList.remove('active');
+           }
+           updateAnalysis();
+       }
+
+
+       function updateAnalysis() {
+           let cloudScore = 10;
+           let onPremScore = 10;
+           let hybridScore = 20;
+
+
+           if (state.legacy) {
+               onPremScore += 50;
+               hybridScore += 30;
+               cloudScore -= 20;
+           }
+           if (state.growth) {
+               cloudScore += 50;
+               hybridScore += 25;
+           }
+           if (state.control) {
+               onPremScore += 60;
+               cloudScore -= 40;
+           }
+           if (state.innovation) {
+               cloudScore += 40;
+               hybridScore += 20;
+           }
+           if (state.budget) {
+               cloudScore += 30;
+               onPremScore -= 20;
+           }
+           if (state.standard) {
+               cloudScore += 40;
+               onPremScore -= 30;
+           } else {
+               onPremScore += 30;
+               cloudScore -= 30;
+           }
+
+
+           const rawTotal = Math.abs(cloudScore) + Math.abs(onPremScore) + Math.abs(hybridScore);
+           const cFinal = Math.max(5, Math.round((cloudScore / rawTotal) * 100));
+           const oFinal = Math.max(5, Math.round((onPremScore / rawTotal) * 100));
+           const hFinal = Math.max(5, Math.round((hybridScore / rawTotal) * 100));
+
+
+           renderChart(oFinal, cFinal, hFinal);
+
+
+           const badge = document.getElementById('verdictBadge');
+           const title = document.getElementById('verdictTitle');
+           const desc = document.getElementById('verdictDesc');
+           const warning = document.getElementById('warningBox');
+
+
+           if (cFinal > oFinal && cFinal > hFinal) {
+               badge.className = "inline-block px-4 py-1 rounded-full text-[10px] font-black uppercase mb-4 tracking-widest bg-blue-500/20 text-blue-400 border-blue-500/50";
+               badge.innerText = "Mål: Cloud (SaaS)";
+               title.innerText = "Cloud Native";
+               desc.innerText = "Din bedrift er klar for full transformasjon. Cloud gir best skalering og tilgang til AI, men krever prosess-standardisering.";
+              
+               if (state.legacy) {
+                   warning.classList.remove('hidden');
+               } else {
+                   warning.classList.add('hidden');
+               }
+           } else if (oFinal > cFinal && oFinal > hFinal) {
+               badge.className = "inline-block px-4 py-1 rounded-full text-[10px] font-black uppercase mb-4 tracking-widest bg-slate-500/20 text-slate-400 border-slate-500/50";
+               badge.innerText = "Mål: On-Premise";
+               title.innerText = "Core Control";
+               desc.innerText = "Kompleksitet i legacy-porteføljen og krav til kontroll tilsier at systemene bør forbli på egne servere inntil videre.";
+               warning.classList.add('hidden');
+           } else {
+               badge.className = "inline-block px-4 py-1 rounded-full text-[10px] font-black uppercase mb-4 tracking-widest bg-amber-500/20 text-amber-400 border-amber-500/50";
+               badge.innerText = "Mål: Hybrid Cloud";
+               title.innerText = "Strategic Mix";
+               desc.innerText = "En todelt strategi er mest fornuftig. Behold kritiske legacy-funksjoner lokalt, men bruk Cloud for data-analyse og innovasjon.";
+               warning.classList.add('hidden');
+           }
+       }
+
+
+       function renderChart(onPrem, cloud, hybrid) {
+           const ctx = document.getElementById('standChart').getContext('2d');
+          
+           if (myChart) {
+               myChart.data.datasets[0].data = [onPrem, cloud, hybrid];
+               myChart.update();
+               return;
+           }
+
+
+           myChart = new Chart(ctx, {
+               type: 'bar',
+               data: {
+                   labels: ['ON-PREMISE', 'CLOUD', 'HYBRID'],
+                   datasets: [{
+                       data: [onPrem, cloud, hybrid],
+                       backgroundColor: [
+                           'rgba(148, 163, 184, 0.5)',
+                           'rgba(59, 130, 246, 0.8)',
+                           'rgba(245, 158, 11, 0.6)'
+                       ],
+                       borderColor: ['#94a3b8', '#3b82f6', '#f59e0b'],
+                       borderWidth: 2,
+                       borderRadius: 8,
+                       barThickness: 35
+                   }]
+               },
+               options: {
+                   indexAxis: 'y',
+                   responsive: true,
+                   maintainAspectRatio: false,
+                   plugins: {
+                       legend: { display: false },
+                       tooltip: { enabled: false }
+                   },
+                   scales: {
+                       x: {
+                           display: false,
+                           max: 100,
+                           grid: { display: false }
+                       },
+                       y: {
+                           grid: { display: false },
+                           ticks: {
+                               color: '#64748b',
+                               font: { weight: '900', size: 10, family: 'Inter' }
+                           }
+                       }
+                   },
+                   animation: {
+                       duration: 1000,
+                       easing: 'easeOutQuart'
+                   }
+               }
+           });
+       }
+
+
+       window.onload = updateAnalysis;
+   </script>
+</body>
+</html>
+

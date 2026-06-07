@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Arkitektur-velger — Beslutningsstøtte</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0b0c10;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(245, 158, 11, 0.03) 0%, transparent 40%);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .option-card {
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .option-card.active {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.08);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+        }
+
+        .option-card.active::after {
+            content: '✓';
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            color: #3b82f6;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .progress-bar-fill {
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .warning-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between p-4 md:p-8">
+
+    <div class="max-w-5xl w-full mx-auto my-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <div class="inline-block px-4 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold mb-3 uppercase tracking-wider">
+                Beslutningsstøtte: ERP Driftsmodell
+            </div>
+            <h1 class="text-3xl md:text-5xl font-extrabold mb-3 tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+                ERP Arkitektur-velger
+            </h1>
+            <p class="text-slate-400 text-sm md:text-base max-w-xl mx-auto font-light">
+                Velg din bedrifts kriterier under for å finne den mest hensiktsmessige driftsmodellen i sanntid.
+            </p>
+        </header>
+
+        <!-- Main Layout Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            
+            <!-- Left: Options (Cards) -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-blue-500 rounded-full"></span>
+                        Bedriftens profil og behov
+                    </h2>
+                    <span class="text-[10px] text-slate-500 font-mono">Klikk for å aktivere</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Option 1: Legacy -->
+                    <div id="card-legacy" onclick="toggleOption('legacy')" class="option-card p-5 rounded-2xl">
+                        <div class="text-2xl mb-2">📟</div>
+                        <h3 class="font-bold text-sm mb-1 text-slate-200">Tung Legacy / Skreddersøm</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Mye spesialtilpasninger og tette koblinger i eksisterende programvare.</p>
+                    </div>
+
+                    <!-- Option 2: Growth -->
+                    <div id="card-growth" onclick="toggleOption('growth')" class="option-card p-5 rounded-2xl active">
+                        <div class="text-2xl mb-2">📈</div>
+                        <h3 class="font-bold text-sm mb-1 text-slate-200">Skalerbarhet & Vekst</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Behov for rask utrulling til nye avdelinger, butikker eller oppkjøp.</p>
+                    </div>
+
+                    <!-- Option 3: Control -->
+                    <div id="card-control" onclick="toggleOption('control')" class="option-card p-5 rounded-2xl">
+                        <div class="text-2xl mb-2">🔒</div>
+                        <h3 class="font-bold text-sm mb-1 text-slate-200">Datakontroll / Suverenitet</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Krav til full fysisk råderett over data og infrastruktur lokalt.</p>
+                    </div>
+
+                    <!-- Option 4: Innovation -->
+                    <div id="card-innovation" onclick="toggleOption('innovation')" class="option-card p-5 rounded-2xl active">
+                        <div class="text-2xl mb-2">🧠</div>
+                        <h3 class="font-bold text-sm mb-1 text-slate-200">Sky-Native AI & Analyse</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Ønske om å bruke avansert AI, maskinlæring og sanntids Data Lakes.</p>
+                    </div>
+
+                    <!-- Option 5: Budget -->
+                    <div id="card-budget" onclick="toggleOption('budget')" class="option-card p-5 rounded-2xl">
+                        <div class="text-2xl mb-2">🔌</div>
+                        <h3 class="font-bold text-sm mb-1 text-slate-200">Slippe serverdrift</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Ønske om å slippe ansvar for fysiske servere, strøm, kjøling og løpende vedlikehold.</p>
+                    </div>
+
+                    <!-- Option 6: Standardization -->
+                    <div id="card-standard" onclick="toggleOption('standard')" class="option-card p-5 rounded-2xl active">
+                        <div class="text-2xl mb-2">🔄</div>
+                        <h3 class="font-bold text-sm mb-1 text-slate-200">Alltid oppdatert (Evergreen)</h3>
+                        <p class="text-[11px] text-slate-400 leading-relaxed">Slippe dyre oppgraderingsprosjekter hvert 5. år ved at systemet oppdateres automatisk.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Results and Charts -->
+            <div class="lg:col-span-5">
+                <div class="glass p-6 md:p-8 rounded-[2rem] shadow-2xl h-full flex flex-col justify-between">
+                    
+                    <div>
+                        <h3 class="text-center text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-6">Arkitektonisk samsvar</h3>
+                        
+                        <!-- Custom CSS Progress Bars -->
+                        <div class="space-y-5 mb-8">
+                            <!-- Cloud SaaS Bar -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-slate-400">CLOUD (SAAS)</span>
+                                    <span class="text-emerald-400 font-mono" id="pct-cloud">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-900">
+                                    <div id="bar-cloud" class="progress-bar-fill h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- On-Premise Bar -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-slate-400">ON-PREMISE</span>
+                                    <span class="text-blue-400 font-mono" id="pct-onprem">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-900">
+                                    <div id="bar-onprem" class="progress-bar-fill h-full bg-gradient-to-r from-blue-600 to-blue-400 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Hybrid Bar -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-slate-400">HYBRID MODEL</span>
+                                    <span class="text-amber-400 font-mono" id="pct-hybrid">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-900">
+                                    <div id="bar-hybrid" class="progress-bar-fill h-full bg-gradient-to-r from-amber-600 to-amber-400 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recommendation Output -->
+                        <div id="resultArea" class="text-center">
+                            <div id="verdictBadge" class="inline-block px-4 py-1.5 rounded-full text-[9px] font-black uppercase mb-3 tracking-widest border">
+                                Analyserer...
+                            </div>
+                            <h4 id="verdictTitle" class="text-2xl font-extrabold text-white mb-2 uppercase tracking-tight">Resultat</h4>
+                            <p id="verdictDesc" class="text-slate-400 text-xs leading-relaxed mb-6">
+                                Kryss av kriterier til venstre for å se anbefaling.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Warning Box -->
+                    <div id="warningBox" class="p-4 bg-red-950/20 border border-red-500/30 rounded-2xl hidden warning-pulse mt-4">
+                        <div class="flex items-start gap-3">
+                            <span class="text-lg">⚠️</span>
+                            <div>
+                                <h5 class="text-red-400 font-bold text-xs">Integrasjons- og skreddersøm-gap</h5>
+                                <p class="text-[10px] text-red-200 mt-1 leading-normal">
+                                    Cloud anbefales, men legacy-avhengigheten er høy. En direkte flytting (Lift & Shift) uten sanering av kode vil øke den tekniske gjelden. Sikt mot en standardisert «Clean Core» først!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-6">
+                        <button onclick="resetOptions()" class="text-slate-500 hover:text-slate-300 text-xs underline transition-colors">Nullstill valg</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-12 pt-6 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center text-slate-500 text-[10px] uppercase tracking-widest gap-4">
+            <p>Utviklet av B26-ITK11 • Basert på rammeverk for ERP-migrering</p>
+            <div class="flex gap-4">
+                <span>Høgskolen i Østfold</span>
+                <span>EXPO 2026</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Starttilstand
+        const state = {
+            legacy: false,
+            growth: true,
+            control: false,
+            innovation: true,
+            budget: false,
+            standard: true
+        };
+
+        // Slår av/på et kriterium
+        function toggleOption(key) {
+            state[key] = !state[key];
+            const card = document.getElementById(`card-${key}`);
+            if (state[key]) {
+                card.classList.add('active');
+            } else {
+                card.classList.remove('active');
+            }
+            updateAnalysis();
+        }
+
+        // Beregner scorene
+        function updateAnalysis() {
+            let cloudScore = 10;
+            let onPremScore = 10;
+            let hybridScore = 20;
+
+            if (state.legacy) {
+                onPremScore += 50;
+                hybridScore += 30;
+                cloudScore -= 20;
+            }
+            if (state.growth) {
+                cloudScore += 50;
+                hybridScore += 25;
+            }
+            if (state.control) {
+                onPremScore += 60;
+                cloudScore -= 40;
+            }
+            if (state.innovation) {
+                cloudScore += 40;
+                hybridScore += 20;
+            }
+            if (state.budget) {
+                cloudScore += 30;
+                onPremScore -= 20;
+            }
+            if (state.standard) {
+                cloudScore += 40;
+                onPremScore -= 30;
+            } else {
+                onPremScore += 30;
+                cloudScore -= 30;
+            }
+
+            // Normaliserer scorene til prosent som summerer seg til 100%
+            const rawTotal = Math.abs(cloudScore) + Math.abs(onPremScore) + Math.abs(hybridScore);
+            const cFinal = Math.max(5, Math.round((cloudScore / rawTotal) * 100));
+            const oFinal = Math.max(5, Math.round((onPremScore / rawTotal) * 100));
+            const hFinal = Math.max(5, Math.round((hybridScore / rawTotal) * 100));
+
+            // Oppdaterer progressbarene
+            document.getElementById('bar-cloud').style.width = `${cFinal}%`;
+            document.getElementById('bar-onprem').style.width = `${oFinal}%`;
+            document.getElementById('bar-hybrid').style.width = `${hFinal}%`;
+
+            // Oppdaterer tekstene i bar-linjene
+            document.getElementById('pct-cloud').innerText = `${cFinal}%`;
+            document.getElementById('pct-onprem').innerText = `${oFinal}%`;
+            document.getElementById('pct-hybrid').innerText = `${hFinal}%`;
+
+            const badge = document.getElementById('verdictBadge');
+            const title = document.getElementById('verdictTitle');
+            const desc = document.getElementById('verdictDesc');
+            const warning = document.getElementById('warningBox');
+
+            // Logikk for konklusjonen
+            if (cFinal > oFinal && cFinal > hFinal) {
+                badge.className = "inline-block px-4 py-1.5 rounded-full text-[9px] font-black uppercase mb-3 tracking-widest bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+                badge.innerText = "Mål: Cloud (SaaS)";
+                title.innerText = "Cloud Native";
+                desc.innerText = "Bedriftens profil er optimalisert for en ren skymodell. Det gir best skalerbarhet, fleksibilitet og raskere innovasjon ved at systemet alltid holdes oppdatert (Evergreen).";
+                
+                // Vis advarsel hvis legacy også er markert
+                if (state.legacy) {
+                    warning.classList.remove('hidden');
+                } else {
+                    warning.classList.add('hidden');
+                }
+            } else if (oFinal > cFinal && oFinal > hFinal) {
+                badge.className = "inline-block px-4 py-1.5 rounded-full text-[9px] font-black uppercase mb-3 tracking-widest bg-blue-500/10 text-blue-400 border-blue-500/30";
+                badge.innerText = "Mål: On-Premise";
+                title.innerText = "Lokal kontroll";
+                desc.innerText = "Krav til fullstendig datakontroll og eventuelt høyt innslag av eldre skreddersøm tilsier at systemet bør forbli på egne servere (on-premise) inntil videre.";
+                warning.classList.add('hidden');
+            } else {
+                badge.className = "inline-block px-4 py-1.5 rounded-full text-[9px] font-black uppercase mb-3 tracking-widest bg-amber-500/10 text-amber-400 border-amber-500/30";
+                badge.innerText = "Mål: Hybrid Cloud";
+                title.innerText = "Hybrid strategi";
+                desc.innerText = "En todelt strategi er mest hensiktsmessig. Behold kritiske kjernefunksjoner lokalt for stabilitet, men flytt data-analyse og innovasjon over i skyen.";
+                warning.classList.add('hidden');
+            }
+        }
+
+        // Nullstiller valgene
+        function resetOptions() {
+            Object.keys(state).forEach(key => {
+                state[key] = false;
+                const card = document.getElementById(`card-${key}`);
+                card.classList.remove('active');
+            });
+            updateAnalysis();
+        }
+
+        // Kjøres ved oppstart
+        window.onload = updateAnalysis;
+    </script>
+</body>
+</html>

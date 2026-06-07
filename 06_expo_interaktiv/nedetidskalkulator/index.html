@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nedetidskostnader — Europris M3 ERP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-color: #f1f1f1;
+            --text-muted: #8a8d98;
+            --primary: #ff4d4d; /* Alarm rød */
+            --primary-glow: rgba(255, 77, 77, 0.4);
+            --secondary: #10b981; /* Suksess grønn */
+            --accent: #f59e0b; /* Advarsel gul */
+            --btn-bg: rgba(255, 255, 255, 0.05);
+            --btn-hover: rgba(255, 255, 255, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 2rem 1rem;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 77, 77, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.03) 0%, transparent 40%);
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            margin: auto;
+        }
+
+        header {
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 50%, #a5a9b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .subtitle strong {
+            color: var(--text-color);
+        }
+
+        /* Glassmorphism Card */
+        .calculator-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculator-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--card-border), transparent);
+        }
+
+        .counter-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Glødende teller */
+        .counter-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+            margin-bottom: 1rem;
+            transition: text-shadow 0.3s ease;
+        }
+
+        .downtime-display {
+            font-size: 1.1rem;
+            color: var(--text-color);
+            font-weight: 400;
+            margin-bottom: 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .downtime-display strong {
+            color: var(--accent);
+        }
+
+        /* Interaktive knapper */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            background: var(--btn-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-color);
+            padding: 1.2rem 0.5rem;
+            border-radius: 16px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .btn:hover {
+            background: var(--btn-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn span.plus {
+            font-size: 1.3rem;
+            color: var(--primary);
+            font-weight: 800;
+            transition: color 0.2s ease;
+        }
+
+        .btn:hover span.plus {
+            color: #ff6666;
+            text-shadow: 0 0 10px rgba(255, 77, 77, 0.6);
+        }
+
+        .btn span.sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Sammenligningskort */
+        .comparison-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px dashed rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: left;
+            margin-bottom: 1.5rem;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .comparison-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .comparison-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #e2e8f0;
+        }
+
+        /* Reset knapp */
+        .reset-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            text-decoration: underline;
+        }
+
+        .reset-btn:hover {
+            color: var(--text-color);
+        }
+
+        /* Footer */
+        footer {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 2rem;
+            line-height: 1.6;
+        }
+
+        footer strong {
+            color: var(--text-color);
+        }
+
+        footer a {
+            color: var(--text-muted);
+            text-decoration: underline;
+        }
+
+        footer a:hover {
+            color: var(--text-color);
+        }
+
+        /* Animasjoner og micro-interactions */
+        @keyframes pulse-glow {
+            0%, 100% { text-shadow: 0 0 20px var(--primary-glow); }
+            50% { text-shadow: 0 0 35px rgba(255, 77, 77, 0.7); }
+        }
+
+        .counting {
+            animation: pulse-glow 0.15s infinite alternate;
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.8rem; }
+            .counter-display { font-size: 2.5rem; }
+            .btn { padding: 1rem 0.3rem; font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Nedetidskostnader</h1>
+            <p class="subtitle">
+                Hva koster det når Europris' ERP-system stopper? <br>
+                Basert på årlig omsetning på <strong>14,878 milliarder NOK</strong> (ca. 40,7 mill. per dag).
+            </p>
+        </header>
+
+        <main class="calculator-card">
+            <div class="counter-label">Akkumulert økonomisk tap</div>
+            <div class="counter-display" id="cost-display">0 kr</div>
+
+            <div class="downtime-display">
+                Total nedetid: <strong id="downtime-text">0 minutter</strong>
+            </div>
+
+            <div class="button-grid">
+                <button class="btn" onclick="addDowntime(1)">
+                    <span class="plus">+1 Minutt</span>
+                    <span class="sub">+28 307 kr</span>
+                </button>
+                <button class="btn" onclick="addDowntime(60)">
+                    <span class="plus">+1 Time</span>
+                    <span class="sub">+1,70 mill. kr</span>
+                </button>
+                <button class="btn" onclick="addDowntime(1440)">
+                    <span class="plus">+1 Dag</span>
+                    <span class="sub">+40,76 mill. kr</span>
+                </button>
+            </div>
+
+            <div class="comparison-card">
+                <div class="comparison-title" id="comp-title">Sammenligning</div>
+                <div class="comparison-text" id="comp-text">Trykk på knappene over for å se hvor raskt kostnadene hoper seg opp når systemene stopper.</div>
+            </div>
+
+            <button class="reset-btn" onclick="resetCalculator()">Nullstill teller</button>
+        </main>
+
+        <footer>
+            Utviklet av prosjektgruppe <strong>B26-ITK11</strong> (Line Henriksen, Olav-Marius S. Liljeberg & Ludvig V. A. Uteng) <br>
+            Høgskolen i Østfold &copy; 2026. Basert på bacheloroppgaven om Europris M3 ERP-migrering.
+        </footer>
+    </div>
+
+    <script>
+        // Verdier per minutt, time og dag basert på 14,878,000,000 / 365
+        const COST_PER_DAY = 40761644;
+        const COST_PER_HOUR = 1698402;
+        const COST_PER_MIN = 28307;
+
+        let totalMinutes = 0;
+        let currentCost = 0;
+        let targetCost = 0;
+        let animationFrameId = null;
+
+        // Formaterer tall til pen valuta
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('no-NO', {
+                style: 'currency',
+                currency: 'NOK',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount).replace('kr', '') + ' kr';
+        }
+
+        // Oppdaterer sammenligningstekster basert på akkumulert tap
+        function updateComparison(cost, mins) {
+            const compTitle = document.getElementById('comp-title');
+            const compText = document.getElementById('comp-text');
+
+            if (mins === 0) {
+                compTitle.innerText = "Hva betyr dette?";
+                compText.innerText = "Trykk på knappene over for å se hvor raskt kostnadene hoper seg opp når systemene stopper.";
+                return;
+            }
+
+            // Deklarering av grenseverdier og sammenligninger
+            if (cost < 100000) {
+                compTitle.innerText = "⚠️ Små avbrudd, store summer";
+                compText.innerHTML = `På bare <strong>${mins} minutter</strong> har Europris tapt det som tilsvarer ca. <strong>${Math.round(cost / 40)} kopper kaffe</strong> i butikkene. Det tar kun under 18 minutter før tapet bikker en årslønn!`;
+            } else if (cost < 500000) {
+                compTitle.innerText = "🚗 Operasjonelle konsekvenser";
+                compText.innerHTML = `Med <strong>${mins} minutter</strong> nedetid tapes <strong>${formatCurrency(cost)}</strong>. Dette tilsvarer verdien av over <strong>${Math.round(cost / 250)} gjennomsnittlige handlevogner</strong> hos Europris.`;
+            } else if (cost < 1698402) {
+                compTitle.innerText = "👷 Årslønn tapt";
+                compText.innerHTML = `Nå har det gått <strong>${Math.round(mins)} minutter</strong>. Tapet på <strong>${formatCurrency(cost)}</strong> tilsvarer mer enn en full <strong>årslønn for en butikkmedarbeider</strong> (ca. 500 000 kr).`;
+            } else if (cost < 10000000) {
+                const hours = (mins / 60).toFixed(1);
+                compTitle.innerText = "🔥 Kritisk stans på sentrallageret";
+                compText.innerHTML = `Etter <strong>${hours} timer</strong> uten ERP-system er tapet <strong>${formatCurrency(cost)}</strong>. Nå har Moss sentrallager stått stille så lenge at 383 butikker i Norge og Sverige merker varemangel.`;
+            } else if (cost < 40761644) {
+                const hours = (mins / 60).toFixed(1);
+                compTitle.innerText = "🚨 Katastrofe-scenario";
+                compText.innerHTML = `<strong>${hours} timer</strong> uten systemlandskapet koster Europris <strong>${formatCurrency(cost)}</strong>. Dette tilsvarer den gjennomsnittlige dagsomsetningen til ca. <strong>${Math.round(cost / 150000)} fysiske butikker</strong>.`;
+            } else {
+                const days = (mins / 1440).toFixed(1);
+                compTitle.innerText = "💀 Totalt driftskollaps";
+                compText.innerHTML = `ERP-systemet har vært nede i <strong>${days} dager</strong>. Det akkumulerte tapet er svimlende <strong>${formatCurrency(cost)}</strong>. Dette tilsvarer kostnadene for å gjennomføre hele Europris' planlagte cloud-migreringsprosjekt flere ganger!`;
+            }
+        }
+
+        // Konverterer minutter til dager, timer og minutter
+        function formatDowntimeText(totalMins) {
+            if (totalMins < 60) {
+                return `${totalMins} minutt${totalMins > 1 ? 'er' : ''}`;
+            }
+            
+            const days = Math.floor(totalMins / 1440);
+            const hours = Math.floor((totalMins % 1440) / 60);
+            const mins = totalMins % 60;
+
+            let result = "";
+            if (days > 0) result += `${days} dag${days > 1 ? 'er' : ''}`;
+            if (hours > 0) result += `${result ? ', ' : ''}${hours} time${hours > 1 ? 'r' : ''}`;
+            if (mins > 0) result += `${result ? ' og ' : ''}${mins} minutt${mins > 1 ? 'er' : ''}`;
+            
+            return result;
+        }
+
+        // Funksjon for å animere opptellingen
+        function animateCounter() {
+            const difference = targetCost - currentCost;
+            
+            // Hvis vi er nære nok, stopp animasjonen
+            if (Math.abs(difference) < 100) {
+                currentCost = targetCost;
+                document.getElementById('cost-display').innerText = formatCurrency(currentCost);
+                document.getElementById('cost-display').classList.remove('counting');
+                cancelAnimationFrame(animationFrameId);
+                animationFrameId = null;
+                return;
+            }
+
+            // Teller raskere jo større avstanden er (ease-out effekt)
+            currentCost += difference * 0.15;
+            document.getElementById('cost-display').innerText = formatCurrency(Math.round(currentCost));
+            
+            animationFrameId = requestAnimationFrame(animateCounter);
+        }
+
+        // Legger til nedetid
+        function addDowntime(mins) {
+            totalMinutes += mins;
+            
+            // Beregn nøyaktig beløp basert på dager, timer og minutter lagt til
+            // (Dette forhindrer avrundingsfeil)
+            const days = Math.floor(totalMinutes / 1440);
+            const hours = Math.floor((totalMinutes % 1440) / 60);
+            const remainingMins = totalMinutes % 60;
+            
+            targetCost = (days * COST_PER_DAY) + (hours * COST_PER_HOUR) + (remainingMins * COST_PER_MIN);
+
+            document.getElementById('downtime-text').innerText = formatDowntimeText(totalMinutes);
+            document.getElementById('cost-display').classList.add('counting');
+
+            // Start animasjon hvis den ikke allerede kjører
+            if (!animationFrameId) {
+                animationFrameId = requestAnimationFrame(animateCounter);
+            }
+
+            updateComparison(targetCost, totalMinutes);
+        }
+
+        // Nullstiller kalkulatoren
+        function resetCalculator() {
+            totalMinutes = 0;
+            targetCost = 0;
+            
+            document.getElementById('downtime-text').innerText = formatDowntimeText(0);
+            document.getElementById('cost-display').classList.add('counting');
+
+            if (!animationFrameId) {
+                animationFrameId = requestAnimationFrame(animateCounter);
+            }
+
+            updateComparison(0, 0);
+        }
+    </script>
+</body>
+</html>

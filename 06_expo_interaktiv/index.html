@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B26-IKT11 — EXPO Interaktivt Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --card-bg: rgba(255, 255, 255, 0.02);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --text-color: #f1f1f1;
+            --text-muted: #8a8d98;
+            
+            /* Accents */
+            --blue: #3b82f6;
+            --blue-glow: rgba(59, 130, 246, 0.2);
+            --red: #ef4444;
+            --red-glow: rgba(239, 68, 68, 0.2);
+            --green: #10b981;
+            --green-glow: rgba(16, 185, 129, 0.2);
+            --yellow: #f59e0b;
+            --yellow-glow: rgba(245, 158, 11, 0.2);
+            --purple: #a855f7;
+            --purple-glow: rgba(168, 85, 247, 0.2);
+            
+            --btn-bg: rgba(255, 255, 255, 0.04);
+            --btn-hover: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 4rem 1.5rem;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(239, 68, 68, 0.02) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            padding: 0.4rem 1rem;
+            border-radius: 100px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, #ffffff 40%, #a5a9b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Dashboard Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+            width: 100%;
+        }
+
+        /* Glassmorphism Card */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+        }
+
+        /* Card Hover Effects */
+        .card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        .card.c-nedetid:hover {
+            box-shadow: 0 30px 60px rgba(239, 68, 68, 0.08);
+        }
+
+        .card.c-beslutning:hover {
+            box-shadow: 0 30px 60px rgba(245, 158, 11, 0.08);
+        }
+
+        .card.c-evaluering:hover {
+            box-shadow: 0 30px 60px rgba(59, 130, 246, 0.08);
+        }
+
+        .card.c-veiledning:hover {
+            box-shadow: 0 30px 60px rgba(168, 85, 247, 0.08);
+        }
+
+        .card.c-risiko:hover {
+            box-shadow: 0 30px 60px rgba(16, 185, 129, 0.08);
+        }
+
+        /* Card Top */
+        .card-top {
+            margin-bottom: 2rem;
+        }
+
+        .icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .icon-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 20px;
+            opacity: 0.4;
+            filter: blur(8px);
+            z-index: -1;
+        }
+
+        /* Color Coding */
+        .c-nedetid .icon-wrapper {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--red);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+        .c-nedetid .icon-wrapper::after { background: var(--red); }
+
+        .c-beslutning .icon-wrapper {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--yellow);
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+        .c-beslutning .icon-wrapper::after { background: var(--yellow); }
+
+        .c-evaluering .icon-wrapper {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--blue);
+            border-color: rgba(59, 130, 246, 0.2);
+        }
+        .c-evaluering .icon-wrapper::after { background: var(--blue); }
+
+        .c-veiledning .icon-wrapper {
+            background: rgba(168, 85, 247, 0.1);
+            color: var(--purple);
+            border-color: rgba(168, 85, 247, 0.2);
+        }
+        .c-veiledning .icon-wrapper::after { background: var(--purple); }
+
+        .c-risiko .icon-wrapper {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--green);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+        .c-risiko .icon-wrapper::after { background: var(--green); }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.01em;
+        }
+
+        .card-description {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Card Button style inside link */
+        .card-action {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.8rem 1.2rem;
+            background: var(--btn-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .card:hover .card-action {
+            background: var(--btn-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .arrow {
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .card:hover .arrow {
+            transform: translateX(4px);
+        }
+
+        /* Footer styling */
+        footer {
+            text-align: center;
+            border-top: 1px solid var(--card-border);
+            padding-top: 2rem;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 2rem;
+        }
+
+        .footer-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Media Queries */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2.2rem; }
+            body { padding: 2.5rem 1rem; }
+            .grid { gap: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="badge">B26-IKT11 — Bacheloroppgave</div>
+            <h1>EXPO Interaktive Verktøy</h1>
+            <p class="subtitle">
+                Utforsk simulatorer, verktøy og rammeverk utviklet for Europris' kommende migreringsprosjekt av Infor M3 fra on-premise til cloud.
+            </p>
+        </header>
+
+        <main class="grid">
+            
+            <!-- Card 1: Nedetidskalkulator -->
+            <a href="./nedetidskalkulator/index.html" class="card c-nedetid">
+                <div class="card-top">
+                    <div class="icon-wrapper">⏱️</div>
+                    <h2>Nedetidskalkulator</h2>
+                    <p class="card-description">
+                        Hva koster et systemavbrudd Europris per sekund? Simuler sanntidstap basert på en årsomsetning på 14,8 milliarder NOK.
+                    </p>
+                </div>
+                <div class="card-action">
+                    <span>Start kalkulator</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+            <!-- Card 2: Arkitektur-velger -->
+            <a href="./beslutningsverktoy/index.html" class="card c-beslutning">
+                <div class="card-top">
+                    <div class="icon-wrapper">☁️</div>
+                    <h2>Arkitektur-velger</h2>
+                    <p class="card-description">
+                        Interaktiv beslutningsstøtte. Velg dine arkitekturpreferanser (Evergreen-krav, serverdrift, etc.) og se hvilken løsning som anbefales.
+                    </p>
+                </div>
+                <div class="card-action">
+                    <span>Start arkitektur-velger</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+            <!-- Card 3: Evalueringsrammeverk (Kalkulator) -->
+            <a href="./evalueringsverktoy/index.html" class="card c-evaluering">
+                <div class="card-top">
+                    <div class="icon-wrapper">📊</div>
+                    <h2>Evalueringsverktøy</h2>
+                    <p class="card-description">
+                        Lag din egen benchmarking av on-premise vs. cloud. Sett vekting på kriterier og beregn en tilpasset Bradford-score.
+                    </p>
+                </div>
+                <div class="card-action">
+                    <span>Åpne evalueringsverktøy</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+            <!-- Card 4: Evalueringsrammeverk (Veiledning) -->
+            <a href="./evalueringsrammeverk.html" class="card c-veiledning">
+                <div class="card-top">
+                    <div class="icon-wrapper">📖</div>
+                    <h2>Evalueringsveiledning</h2>
+                    <p class="card-description">
+                        Det teoretiske rammeverket i 5 faser. Les om kartlegging av AS-IS, TO-BE, risikovurdering med 7R-modellen og beslutningsmatriser.
+                    </p>
+                </div>
+                <div class="card-action">
+                    <span>Les veiledningen</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+            <!-- Card 5: Risikosimulator -->
+            <a href="./risikosimulator/index.html" class="card c-risiko">
+                <div class="card-top">
+                    <div class="icon-wrapper">🚦</div>
+                    <h2>Risikosimulator</h2>
+                    <p class="card-description">
+                        Simuler prosjektrisikoen ved skyovergangen. Se hvordan valg av integrasjoner (MEC/ION), exit-strategi og kompetanse påvirker risikobildet.
+                    </p>
+                </div>
+                <div class="card-action">
+                    <span>Simuler risiko</span>
+                    <span class="arrow">→</span>
+                </div>
+            </a>
+
+        </main>
+    </div>
+
+    <footer>
+        <p class="footer-text">
+            Utviklet av Line Henriksen, Olav M. S. Liljeberg & Ludvig V. A. Uteng<br>
+            <strong>Høgskolen i Østfold (2026)</strong> — I samarbeid med Europris.
+        </p>
+    </footer>
+
+</body>
+</html>

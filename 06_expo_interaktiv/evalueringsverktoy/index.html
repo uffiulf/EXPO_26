@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERP Evalueringsrammeverk — Benchmarking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0b0c10;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.03) 0%, transparent 40%);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .indicator-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: border-color 0.2s ease;
+        }
+
+        .indicator-card:hover {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            width: 100%;
+        }
+
+        input[type=range]:focus {
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+        }
+
+        input[type=range].slider-onprem::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #3b82f6; /* Blå */
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        input[type=range].slider-cloud::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #10b981; /* Grønn */
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .progress-bar-fill {
+            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .warning-pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.2); }
+            70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between p-4 md:p-8">
+
+    <div class="max-w-6xl w-full mx-auto my-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="inline-block px-4 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-3 uppercase tracking-wider">
+                Interaktiv Bradford Benchmarking
+            </div>
+            <h1 class="text-3xl md:text-5xl font-extrabold mb-2 tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+                ERP-Migreringsrammeverk
+            </h1>
+            <p class="text-slate-400 text-xs md:text-sm max-w-2xl mx-auto font-light">
+                Gjør din egen strategiske vurdering. Angi **vekt** (hvor viktig kriteriet er) og gi **score** til On-Premise og Cloud for å regne ut totalsummen.
+            </p>
+        </header>
+
+        <!-- Main Grid Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            
+            <!-- Venstre: Spørsmål og Slidere -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span>
+                        Evalueringskriterier
+                    </h2>
+                    <span class="text-[10px] text-slate-500 font-mono">Dra i sliderne for å gi score</span>
+                </div>
+
+                <!-- 1. Driftskontinuitet -->
+                <div class="indicator-card p-5 rounded-2xl space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-200">1. Driftskontinuitet & SLA (Teknisk)</h3>
+                            <p class="text-[10px] text-slate-500">Hvor kritisk er oppetid og redundans for å unngå økonomisk tap?</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Vekt:</span>
+                            <select id="w-uptime" onchange="calculateScores()" class="bg-slate-950 border border-white/10 rounded-lg text-xs px-2 py-1 font-bold text-emerald-400 focus:outline-none">
+                                <option value="3">3 - Kritisk</option>
+                                <option value="2">2 - Viktig</option>
+                                <option value="1">1 - Sekundært</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-blue-400">On-Premise Score</span>
+                                <span id="val-uptime-op" class="font-mono text-blue-400 font-bold">5/10</span>
+                            </div>
+                            <input type="range" id="s-uptime-op" min="1" max="10" value="5" class="slider-onprem" oninput="calculateScores()">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-emerald-400">Cloud Score</span>
+                                <span id="val-uptime-cl" class="font-mono text-emerald-400 font-bold">8/10</span>
+                            </div>
+                            <input type="range" id="s-uptime-cl" min="1" max="10" value="8" class="slider-cloud" oninput="calculateScores()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Integrasjoner & Legacy -->
+                <div class="indicator-card p-5 rounded-2xl space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-200">2. Integrasjonsstabilitet (Teknisk)</h3>
+                            <p class="text-[10px] text-slate-500">I hvilken grad unngår driftsmodellen problemer med eldre skreddersøm/legacy-kode?</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Vekt:</span>
+                            <select id="w-integrations" onchange="calculateScores()" class="bg-slate-950 border border-white/10 rounded-lg text-xs px-2 py-1 font-bold text-emerald-400 focus:outline-none">
+                                <option value="3">3 - Kritisk</option>
+                                <option value="2" selected>2 - Viktig</option>
+                                <option value="1">1 - Sekundært</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-blue-400">On-Premise Score</span>
+                                <span id="val-integrations-op" class="font-mono text-blue-400 font-bold">7/10</span>
+                            </div>
+                            <input type="range" id="s-integrations-op" min="1" max="10" value="7" class="slider-onprem" oninput="calculateScores()">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-emerald-400">Cloud Score</span>
+                                <span id="val-integrations-cl" class="font-mono text-emerald-400 font-bold">5/10</span>
+                            </div>
+                            <input type="range" id="s-integrations-cl" min="1" max="10" value="5" class="slider-cloud" oninput="calculateScores()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Skalerbarhet -->
+                <div class="indicator-card p-5 rounded-2xl space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-200">3. Skalerbarhet & Vekst (Strategisk)</h3>
+                            <p class="text-[10px] text-slate-500">Behov for rask utrulling, oppkjøp eller geografisk ekspansjon.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Vekt:</span>
+                            <select id="w-scalability" onchange="calculateScores()" class="bg-slate-950 border border-white/10 rounded-lg text-xs px-2 py-1 font-bold text-emerald-400 focus:outline-none">
+                                <option value="3">3 - Kritisk</option>
+                                <option value="2" selected>2 - Viktig</option>
+                                <option value="1">1 - Sekundært</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-blue-400">On-Premise Score</span>
+                                <span id="val-scalability-op" class="font-mono text-blue-400 font-bold">4/10</span>
+                            </div>
+                            <input type="range" id="s-scalability-op" min="1" max="10" value="4" class="slider-onprem" oninput="calculateScores()">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-emerald-400">Cloud Score</span>
+                                <span id="val-scalability-cl" class="font-mono text-emerald-400 font-bold">9/10</span>
+                            </div>
+                            <input type="range" id="s-scalability-cl" min="1" max="10" value="9" class="slider-cloud" oninput="calculateScores()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Innovasjon & AI -->
+                <div class="indicator-card p-5 rounded-2xl space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-200">4. Innovasjon & AI-beredskap (Strategisk)</h3>
+                            <p class="text-[10px] text-slate-500">Viktigheten av å ta i bruk sky-native AI, maskinlæring og sanntids Data Lake.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Vekt:</span>
+                            <select id="w-innovation" onchange="calculateScores()" class="bg-slate-950 border border-white/10 rounded-lg text-xs px-2 py-1 font-bold text-emerald-400 focus:outline-none">
+                                <option value="3">3 - Kritisk</option>
+                                <option value="2">2 - Viktig</option>
+                                <option value="1" selected>1 - Sekundært</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-blue-400">On-Premise Score</span>
+                                <span id="val-innovation-op" class="font-mono text-blue-400 font-bold">3/10</span>
+                            </div>
+                            <input type="range" id="s-innovation-op" min="1" max="10" value="3" class="slider-onprem" oninput="calculateScores()">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-emerald-400">Cloud Score</span>
+                                <span id="val-innovation-cl" class="font-mono text-emerald-400 font-bold">8/10</span>
+                            </div>
+                            <input type="range" id="s-innovation-cl" min="1" max="10" value="8" class="slider-cloud" oninput="calculateScores()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Driftsavlastning -->
+                <div class="indicator-card p-5 rounded-2xl space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-200">5. Driftsavlastning & IT-ressurser (Økonomisk)</h3>
+                            <p class="text-[10px] text-slate-500">Ønske om å slippe vedlikehold av servere og overføre ansvaret til leverandøren.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Vekt:</span>
+                            <select id="w-maintenance" onchange="calculateScores()" class="bg-slate-950 border border-white/10 rounded-lg text-xs px-2 py-1 font-bold text-emerald-400 focus:outline-none">
+                                <option value="3">3 - Kritisk</option>
+                                <option value="2" selected>2 - Viktig</option>
+                                <option value="1">1 - Sekundært</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-blue-400">On-Premise Score</span>
+                                <span id="val-maintenance-op" class="font-mono text-blue-400 font-bold">4/10</span>
+                            </div>
+                            <input type="range" id="s-maintenance-op" min="1" max="10" value="4" class="slider-onprem" oninput="calculateScores()">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-emerald-400">Cloud Score</span>
+                                <span id="val-maintenance-cl" class="font-mono text-emerald-400 font-bold">9/10</span>
+                            </div>
+                            <input type="range" id="s-maintenance-cl" min="1" max="10" value="9" class="slider-cloud" oninput="calculateScores()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Investeringsprofil -->
+                <div class="indicator-card p-5 rounded-2xl space-y-4">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-200">6. Forutsigbar IT-budsjett / SaaS (Økonomisk)</h3>
+                            <p class="text-[10px] text-slate-500">Foretrekker løpende abonnementsutgifter (OPEX) fremfor tunge maskinvareinvesteringer (CAPEX).</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] text-slate-400 font-bold uppercase">Vekt:</span>
+                            <select id="w-budget" onchange="calculateScores()" class="bg-slate-950 border border-white/10 rounded-lg text-xs px-2 py-1 font-bold text-emerald-400 focus:outline-none">
+                                <option value="3">3 - Kritisk</option>
+                                <option value="2" selected>2 - Viktig</option>
+                                <option value="1">1 - Sekundært</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-blue-400">On-Premise Score</span>
+                                <span id="val-budget-op" class="font-mono text-blue-400 font-bold">5/10</span>
+                            </div>
+                            <input type="range" id="s-budget-op" min="1" max="10" value="5" class="slider-onprem" oninput="calculateScores()">
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs font-semibold">
+                                <span class="text-emerald-400">Cloud Score</span>
+                                <span id="val-budget-cl" class="font-mono text-emerald-400 font-bold">8/10</span>
+                            </div>
+                            <input type="range" id="s-budget-cl" min="1" max="10" value="8" class="slider-cloud" oninput="calculateScores()">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Høyre: Resultat & Graf -->
+            <div class="lg:col-span-5">
+                <div class="glass p-6 md:p-8 rounded-[2rem] shadow-2xl h-full flex flex-col justify-between">
+                    
+                    <div>
+                        <h3 class="text-center text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-6">Totalt benchmarking-samsvar</h3>
+                        
+                        <!-- Totalskåre visualisering -->
+                        <div class="space-y-6 mb-8">
+                            <!-- Cloud SaaS Bar -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-slate-400">CLOUD SAAS TOTAL</span>
+                                    <span class="text-emerald-400 font-mono" id="pct-cloud">0 poeng</span>
+                                </div>
+                                <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-900">
+                                    <div id="bar-cloud" class="progress-bar-fill h-full bg-gradient-to-r from-emerald-600 to-emerald-400 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- On-Premise Bar -->
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span class="text-slate-400">ON-PREMISE TOTAL</span>
+                                    <span class="text-blue-400 font-mono" id="pct-onprem">0 poeng</span>
+                                </div>
+                                <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden border border-slate-900">
+                                    <div id="bar-onprem" class="progress-bar-fill h-full bg-gradient-to-r from-blue-600 to-blue-400 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Anbefaling -->
+                        <div id="resultArea" class="text-center">
+                            <div id="verdictBadge" class="inline-block px-4 py-1.5 rounded-full text-[9px] font-black uppercase mb-3 tracking-widest border">
+                                Regner ut...
+                            </div>
+                            <h4 id="verdictTitle" class="text-2xl font-extrabold text-white mb-2 uppercase tracking-tight">Resultat</h4>
+                            <p id="verdictDesc" class="text-slate-400 text-xs leading-relaxed mb-6">
+                                Endre verdier til venstre for å oppdatere beregningen.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Clean Core / Legacy Warning Box -->
+                    <div id="warningBox" class="p-4 bg-amber-950/20 border border-amber-500/30 rounded-2xl hidden warning-pulse mt-4">
+                        <div class="flex items-start gap-3">
+                            <span class="text-lg">⚠️</span>
+                            <div>
+                                <h5 class="text-amber-400 font-bold text-xs">MEC / Skreddersøm-gap</h5>
+                                <p class="text-[10px] text-amber-200 mt-1 leading-normal">
+                                    Cloud har høyest totalskår, men dere har oppgitt **høy integrasjonskompleksitet** lokalt. En direkte migrering vil feile uten opprydding. Dere må sanere MEC-integrasjonene og gå mot en standardisert **«Clean Core»** parallelt med sky-løftet!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nullstill -->
+                    <div class="text-center mt-6 pt-4 border-t border-white/5">
+                        <button onclick="resetCalculator()" class="text-slate-500 hover:text-slate-300 text-xs underline transition-colors">Nullstill tabell</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-12 pt-6 border-t border-slate-900 flex flex-col md:flex-row justify-between items-center text-slate-500 text-[10px] uppercase tracking-widest gap-4">
+            <p>Utviklet av B26-ITK11 • Basert på oppgavens benchmarking-modell</p>
+            <div class="flex gap-4">
+                <span>Høgskolen i Østfold</span>
+                <span>EXPO 2026</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Kriterie-oppsett
+        const indicators = [
+            { id: 'uptime', category: 'uptime' },
+            { id: 'integrations', category: 'integrations' },
+            { id: 'scalability', category: 'scalability' },
+            { id: 'innovation', category: 'innovation' },
+            { id: 'maintenance', category: 'maintenance' },
+            { id: 'budget', category: 'budget' }
+        ];
+
+        // Beregner alle scorene
+        function calculateScores() {
+            let totalWeight = 0;
+            let totalOnPremWeighted = 0;
+            let totalCloudWeighted = 0;
+
+            indicators.forEach(ind => {
+                const w = parseInt(document.getElementById(`w-${ind.id}`).value);
+                const sOp = parseInt(document.getElementById(`s-${ind.id}-op`).value);
+                const sCl = parseInt(document.getElementById(`s-${ind.id}-cl`).value);
+
+                // Oppdaterer teksten ved siden av sliderne
+                document.getElementById(`val-${ind.id}-op`).innerText = `${sOp}/10`;
+                document.getElementById(`val-${ind.id}-cl`).innerText = `${sCl}/10`;
+
+                totalWeight += w;
+                totalOnPremWeighted += (w * sOp);
+                totalCloudWeighted += (w * sCl);
+            });
+
+            // Maksimal teoretisk score (10 * sum av vekter)
+            const maxPossible = totalWeight * 10;
+
+            // Beregn prosenter til barene
+            const opPercent = Math.max(5, Math.round((totalOnPremWeighted / maxPossible) * 100));
+            const clPercent = Math.max(5, Math.round((totalCloudWeighted / maxPossible) * 100));
+
+            // Oppdater søyler og tekst
+            document.getElementById('bar-onprem').style.width = `${opPercent}%`;
+            document.getElementById('bar-cloud').style.width = `${clPercent}%`;
+
+            document.getElementById('pct-onprem').innerText = `${totalOnPremWeighted} poeng (${opPercent}%)`;
+            document.getElementById('pct-cloud').innerText = `${totalCloudWeighted} poeng (${clPercent}%)`;
+
+            // Verdict Logic
+            const badge = document.getElementById('verdictBadge');
+            const title = document.getElementById('verdictTitle');
+            const desc = document.getElementById('verdictDesc');
+            const warning = document.getElementById('warningBox');
+
+            const integrationOnPrem = parseInt(document.getElementById('s-integrations-op').value);
+
+            if (totalCloudWeighted > totalOnPremWeighted) {
+                badge.className = "inline-block px-4 py-1.5 rounded-full text-[9px] font-black uppercase mb-3 tracking-widest bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+                badge.innerText = "Konklusjon: Sky-migrering";
+                title.innerText = "Cloud-SaaS Anbefales";
+                desc.innerText = "Totalskåren viser at en sky-migrering er mest hensiktsmessig for din bedrift. Det gir best skalerbarhet og økonomisk gevinst over tid.";
+                
+                // Vis Clean Core advarsel hvis on-prem skreddersøm-scoren er 7 eller mer
+                if (integrationOnPrem >= 7) {
+                    warning.classList.remove('hidden');
+                } else {
+                    warning.classList.add('hidden');
+                }
+            } else if (totalOnPremWeighted > totalCloudWeighted) {
+                badge.className = "inline-block px-4 py-1.5 rounded-full text-[9px] font-black uppercase mb-3 tracking-widest bg-blue-500/10 text-blue-400 border-blue-500/30";
+                badge.innerText = "Konklusjon: Behold On-Premise";
+                title.innerText = "On-Premise er best egnet";
+                desc.innerText = "Din bedrift scorer høyest på lokal drift (on-premise). Kostnadene og kompleksiteten ved å migrere skygger for de strategiske gevinstene akkurat nå.";
+                warning.classList.add('hidden');
+            } else {
+                badge.className = "inline-block px-4 py-1.5 rounded-full text-[9px] font-black uppercase mb-3 tracking-widest bg-amber-500/10 text-amber-400 border-amber-500/30";
+                badge.innerText = "Konklusjon: Vurder Hybrid";
+                title.innerText = "Likt resultat / Hybrid";
+                desc.innerText = "Det er dødt løp mellom modellene. En hybrid-arkitektur eller en overgangsfase med modernisering av lokal plattform (f.eks. Tech 2.0) bør vurderes.";
+                warning.classList.add('hidden');
+            }
+        }
+
+        // Nullstiller til oppstartsverdiene (motsvarer rapporten)
+        function resetCalculator() {
+            // Uptime (Vekt 3, On-prem 5, Cloud 8)
+            document.getElementById('w-uptime').value = "3";
+            document.getElementById('s-uptime-op').value = "5";
+            document.getElementById('s-uptime-cl').value = "8";
+
+            // Integrations (Vekt 2, On-prem 7, Cloud 5)
+            document.getElementById('w-integrations').value = "2";
+            document.getElementById('s-integrations-op').value = "7";
+            document.getElementById('s-integrations-cl').value = "5";
+
+            // Scalability (Vekt 2, On-prem 4, Cloud 9)
+            document.getElementById('w-scalability').value = "2";
+            document.getElementById('s-scalability-op').value = "4";
+            document.getElementById('s-scalability-cl').value = "9";
+
+            // Innovation (Vekt 1, On-prem 3, Cloud 8)
+            document.getElementById('w-innovation').value = "1";
+            document.getElementById('s-innovation-op').value = "3";
+            document.getElementById('s-innovation-cl').value = "8";
+
+            // Maintenance (Vekt 2, On-prem 4, Cloud 9)
+            document.getElementById('w-maintenance').value = "2";
+            document.getElementById('s-maintenance-op').value = "4";
+            document.getElementById('s-maintenance-cl').value = "9";
+
+            // Budget (Vekt 2, On-prem 5, Cloud 8)
+            document.getElementById('w-budget').value = "2";
+            document.getElementById('s-budget-op').value = "5";
+            document.getElementById('s-budget-cl').value = "8";
+
+            calculateScores();
+        }
+
+        // Kjør kalkulator ved start
+        window.onload = () => {
+            resetCalculator();
+        };
+    </script>
+</body>
+</html>
