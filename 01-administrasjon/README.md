@@ -24,10 +24,14 @@ Prosjektet er organisert slik:
 * `03-instruks/`: Rammer for presentasjonen ([instruks.md](file:///Users/luffi/Library/CloudStorage/OneDrive-%C3%98stfoldUniversityCollege/2026/BA-presentasjoner/03-instruks/instruks.md)) og disposisjon ([struktur.md](file:///Users/luffi/Library/CloudStorage/OneDrive-%C3%98stfoldUniversityCollege/2026/BA-presentasjoner/03-instruks/struktur.md)).
 * `05-forslag-fra-agent/`: **Dette er din primære arbeidsplass** for manusarbeidet.
 * `06_expo_interaktiv/`: Inneholder de interaktive web-applikasjonene og chatbot-veiledningen utviklet for EXPO-standen.
+  * `index.html`: Det sentrale sky-migreringsdashboardet med glassmorphic-design og responsive knapper.
   * `nedetidskalkulator/index.html`: Teller akkumulert økonomisk tap for Europris per minutt, time og dag.
-  * `beslutningsverktoy/index.html`: En generalisert simulator for å sjekke om en bedrift er klar for skyen.
+  * `beslutningsverktoy/index.html`: En interaktiv beslutningsstøtte/arkitektur-velger basert på bedriftens IT-krav.
+  * `evalueringsverktoy/index.html`: Et interaktivt evalueringsverktøy basert på Bradford-metoden (vektet scoreboard).
+  * `evalueringsrammeverk.md` & `evalueringsrammeverk.html`: Det teoretiske evalueringsrammeverket og veiledningen gjengitt med Mermaid-diagram.
   * `risikosimulator/index.html`: En visuell måler som beregner prosjektrisiko basert på IT-kompetanse, legacy og brukere.
   * `chatbot_forslag.md`: Veiledning og kode for å kjøre en server-basert Gemma-chatbot med rapporten som kontekst.
+
 
 ### Slik er samarbeidsrammeverket satt opp i `05-forslag-fra-agent/`:
 Presentasjonen er delt inn i **7 kapitler/deler** (se mapper under `05-forslag-fra-agent/`). I hver mappe ligger det en `manus_og_tips.md`-fil.
