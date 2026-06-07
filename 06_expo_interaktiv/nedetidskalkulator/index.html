@@ -273,11 +273,39 @@
             .counter-display { font-size: 2.5rem; }
             .btn { padding: 1rem 0.3rem; font-size: 0.95rem; }
         }
+
+        .back-btn-container {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 1.5rem;
+        }
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            background: var(--btn-bg);
+            border: 1px solid var(--card-border);
+            transition: all 0.2s ease;
+        }
+        .back-btn:hover {
+            color: var(--text-color);
+            background: var(--btn-hover);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
     </style>
 </head>
 <body>
 
     <div class="container">
+        <div class="back-btn-container">
+            <a href="../index.html" class="back-btn">← Tilbake til dashboard</a>
+        </div>
         <header>
             <h1>Nedetidskostnader</h1>
             <p class="subtitle">
